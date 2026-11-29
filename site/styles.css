@@ -57,3 +57,58 @@
 @media(max-width:23rem){.site-header .wordmark{font-size:.8rem;letter-spacing:.12em;gap:.25rem}.site-header .wordmark svg{width:20px;height:20px}.site-header .header-inner{gap:.25rem}.site-header .header-tools .icon-link{width:1.8rem}.site-header .language-control{min-width:1.8rem;margin-inline:.05rem}}
 @media(prefers-reduced-transparency:reduce){:root[data-style="future"] :is(.site-header,.nav-panel,.site-footer,.info-cards>section,.offer-card,.order-summary,.store-location){background:var(--surface);backdrop-filter:none}}
 
+
+/* Era architecture: decoration never participates in layout or captures input. */
+:root:is([data-style="palace"],[data-style="future"]) body{isolation:isolate}
+.era-atmosphere{display:none;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+:root:is([data-style="palace"],[data-style="future"]) .era-atmosphere{display:block}
+.era-atmosphere svg{position:absolute;width:100%;height:100%;inset:0}
+.era-palace,.era-future{display:none}
+:root[data-style="palace"] .era-palace,:root[data-style="future"] .era-future{display:block}
+/* Engraved botanical scrollwork and woven damask, drawn as vectors. */
+:root[data-style="palace"]{--era-ornament:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'%3E%3Cg fill='none' stroke='%23b58b46' stroke-width='1.2'%3E%3Cpath d='M5 30h48c18 0 19-21 6-21-17 0-10 31 12 27L100 8l29 28c22 4 29-27 12-27-13 0-12 21 6 21h48M30 37c25 0 25 16 43 9l27-25 27 25c18 7 18-9 43-9M84 30l16 22 16-22M100 8V2'/%3E%3Cpath d='m100 8 6 10-6 10-6-10z' fill='%23b58b46'/%3E%3C/g%3E%3C/svg%3E");--era-corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke='%23b58b46' stroke-width='1'%3E%3Cpath d='M3 85V3h82M10 65V10h55M16 57c34-4 6-42 32-37 20 5-13 25-21 7-6-14 18-11 23-3M17 43c-4-19 27-31 25-13M9 9l13 13M4 75l7-7 7 7-7 7zM75 4l7 7-7 7-7-7z'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-style="palace"] body{background-image:radial-gradient(ellipse at 50% 0%,#d6ad6620,transparent 65%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='140' viewBox='0 0 100 140'%3E%3Cg fill='none' stroke='%23b58b46' stroke-opacity='.11'%3E%3Cpath d='M50 5C30 28 18 24 25 42c8 19 26-5 9-9M50 5c20 23 32 19 25 37-8 19-26-5-9-9M50 15v110M50 48C9 30 13 70 50 83c37-13 41-53 0-35M50 83c-28 8-22 32 0 47 22-15 28-39 0-47M43 69l7-12 7 12-7 12z'/%3E%3C/g%3E%3C/svg%3E");background-attachment:fixed}
+:root[data-style="palace"] .era-palace{color:var(--metal);opacity:.25}
+:root[data-style="palace"] .site-header{border-bottom:3px double var(--metal);box-shadow:0 6px 0 var(--background),0 7px 0 var(--line),0 14px 35px #0003}
+:root[data-style="palace"] .wordmark{font-family:Georgia,serif;letter-spacing:.24em}
+:root[data-style="palace"] :is(.page-heading,.editorial-heading,.catalog-heading,.order-page-heading){position:relative;padding:2.5rem clamp(1rem,3vw,3rem) 3.5rem;border:1px solid var(--line);border-radius:48% 48% 0 0 / 1.5rem 1.5rem 0 0;background:var(--era-corner) top left/65px 65px no-repeat,var(--era-ornament) bottom .3rem center/180px 54px no-repeat,linear-gradient(100deg,transparent,var(--surface),transparent);box-shadow:inset 0 0 0 5px var(--background),inset 0 0 0 6px var(--line)}
+:root[data-style="palace"] :is(h1,h2){font-weight:400;letter-spacing:.025em;text-wrap:balance}
+:root[data-style="palace"] :is(.info-cards>section,.offer-card,.journal-card,.order-summary,.account-card,.store-location,.room-plan article,.sitemap-groups>section,.info-feature){background-color:var(--surface);background-image:var(--era-corner),linear-gradient(120deg,#b58b461c,transparent 45%);background-position:top left,center;background-size:48px 48px,auto;background-repeat:no-repeat;border:1px solid var(--metal);border-radius:2px;outline:1px solid var(--line);outline-offset:-7px;box-shadow:0 12px 26px #0002,inset 0 0 22px #b58b4610}
+:root[data-style="palace"] .product-tiles>li{padding:8px;border:3px double var(--metal);border-radius:50% 50% 2px 2px / 1.2rem 1.2rem 2px 2px;box-shadow:0 10px 24px #0002}
+:root[data-style="palace"] .product-thumb{border:1px solid var(--line)}
+:root[data-style="palace"] :is(.primary-action,.button-link,#checkout-submit){border:3px double color-mix(in srgb,var(--accent) 60%,#573b18);box-shadow:inset 0 0 0 1px #fff5,inset 0 2px 5px #fff3,0 4px 0 color-mix(in srgb,var(--accent) 50%,#211207),0 7px 12px #0003;font-family:Georgia,"Times New Roman",serif;letter-spacing:.025em;border-radius:2px}
+:root[data-style="palace"] :is(input,select,textarea){border-radius:2px;border-color:var(--line)}
+:root[data-style="palace"] .site-footer{border-top:4px double var(--metal);background-image:var(--era-ornament);background-position:top .75rem center;background-size:180px 54px;background-repeat:no-repeat;padding-top:4.5rem}
+/* Spatial light field: orbital glass, perspective lines and luminous edges. */
+:root[data-style="future"]{--era-glow:#65e5ff;--era-grid:#76cfff16;--glass:color-mix(in srgb,var(--surface) 82%,transparent)}
+:root[data-style="future"][data-theme="light"]{--era-glow:#257bc0;--era-grid:#326dad18}
+:root[data-style="future"] .era-future{color:var(--era-glow);opacity:.32;filter:drop-shadow(0 0 12px var(--era-glow));animation:era-orbit 50s ease-in-out infinite alternate}
+:root[data-style="future"] .era-atmosphere{background:radial-gradient(ellipse at 78% 25%,#6596ff25,transparent 48%),radial-gradient(ellipse at 10% 80%,#49edee15,transparent 42%)}
+:root[data-style="future"] .era-atmosphere:after{content:"";position:absolute;inset:40% -50% -70%;background:linear-gradient(var(--era-grid) 1px,transparent 1px),linear-gradient(90deg,var(--era-grid) 1px,transparent 1px);background-size:64px 64px;transform:perspective(550px) rotateX(58deg);mask-image:linear-gradient(transparent,#000 40%)}
+:root[data-style="future"] .site-header{border-bottom:1px solid var(--era-glow);box-shadow:0 1px 18px #65e5ff26;background:var(--glass)}
+:root[data-style="future"] :is(.page-heading,.editorial-heading,.catalog-heading,.order-page-heading){position:relative;padding:2rem clamp(1rem,3vw,3rem);border:1px solid var(--line);border-left:3px solid var(--era-glow);border-radius:0 2.5rem 0 1rem;background:linear-gradient(110deg,var(--glass),transparent);box-shadow:inset 10px 0 35px #65e5ff0b;margin-bottom:2rem}
+:root[data-style="future"] :is(.page-heading,.editorial-heading,.catalog-heading,.order-page-heading):after{content:"";position:absolute;bottom:-1px;left:2rem;width:30%;height:2px;background:linear-gradient(90deg,var(--era-glow),transparent);box-shadow:0 0 14px var(--era-glow)}
+:root[data-style="future"] h1{font-weight:200;letter-spacing:-.045em}
+:root[data-style="future"] :is(.info-cards>section,.offer-card,.journal-card,.order-summary,.account-card,.store-location,.room-plan article,.sitemap-groups>section,.info-feature,.product-tiles>li){position:relative;background:radial-gradient(350px circle at var(--pointer-x,50%) var(--pointer-y,0%),color-mix(in srgb,var(--era-glow) 13%,transparent),transparent 70%),var(--glass);border:1px solid var(--line);border-top-color:color-mix(in srgb,var(--era-glow) 55%,transparent);border-radius:1.6rem .3rem 1.6rem .3rem;box-shadow:inset 0 1px 0 #ffffff25,0 15px 35px #0002;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+:root[data-style="future"] :is(.info-cards>section,.offer-card,.journal-card,.account-card,.store-location,.product-tiles>li):hover{border-color:var(--era-glow);box-shadow:inset 0 1px 0 #ffffff35,0 12px 35px #65e5ff15}
+:root[data-style="future"] :is(.primary-action,.button-link,#checkout-submit){border:1px solid var(--era-glow);border-radius:.3rem 1.3rem .3rem 1.3rem;box-shadow:0 0 22px #65e5ff20,inset 0 1px 0 #fff8;background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 65%,var(--platinum)));letter-spacing:.025em}
+:root[data-style="future"] :is(input,select,textarea){border-radius:.4rem;border-color:var(--line)}
+:root[data-style="future"] .site-footer{border-top:1px solid var(--era-glow);box-shadow:0 -5px 30px #65e5ff12;background:linear-gradient(135deg,var(--glass),var(--background))}
+@keyframes era-orbit{from{transform:translate3d(0,0,0) rotate(-8deg)}to{transform:translate3d(0,-2%,0) rotate(8deg)}}
+@media(max-width:48rem){:root[data-style="palace"] :is(.page-heading,.editorial-heading,.catalog-heading,.order-page-heading){padding:1.5rem 1rem 3rem}:root[data-style="future"] :is(.page-heading,.editorial-heading,.catalog-heading,.order-page-heading){padding:1.5rem 1rem}.era-atmosphere svg{width:170%;left:-35%}:root[data-style="future"] .era-future{animation:none}}
+@media(prefers-reduced-motion:reduce){.era-atmosphere svg{animation:none!important}}
+@media(prefers-reduced-transparency:reduce){:root[data-style="future"]{--glass:var(--surface)}:root[data-style="future"] .era-atmosphere{display:none}}
+
+/* The interactive room becomes a framed salon or a spatial control surface. */
+:root[data-style="palace"] .home-hero .light-scene:after{content:"";position:absolute;inset:10px;z-index:3;pointer-events:none;border:3px double #cba86088;box-shadow:inset 0 0 0 5px #130c1344;background:var(--era-corner) top left/80px 80px no-repeat,var(--era-ornament) top center/180px 54px no-repeat}
+:root[data-style="palace"] .hero-copy .hero-eyebrow{font-family:Georgia,serif;letter-spacing:.14em}
+:root[data-style="palace"] .home-hero .light-pin{border:3px double #e3bd73aa;background:#2818229c;box-shadow:0 0 0 4px #dcb16c18}
+:root[data-style="palace"] .home .light-scene figcaption.room-console{border-top:3px double #cba86088;background:linear-gradient(180deg,#1d101ce8,#130c13f7)}
+:root[data-style="palace"] .scene-presets button{border-radius:2px;border:1px solid #cba86055;font-family:Georgia,serif}
+:root[data-style="future"] .home-hero .light-scene:after{content:"";position:absolute;inset:12px;z-index:3;pointer-events:none;border:1px solid #65e5ff40;border-radius:0 2.5rem 0 2.5rem;background:linear-gradient(#65e5ff,#65e5ff) top left/70px 2px no-repeat,linear-gradient(#65e5ff,#65e5ff) bottom right/70px 2px no-repeat;box-shadow:inset 0 0 45px #65e5ff0c}
+:root[data-style="future"] .hero-copy .hero-eyebrow{color:#a8e9ff;letter-spacing:.16em}
+:root[data-style="future"] .home-hero .light-pin{border:1px solid #a8e9ff;border-radius:25% 50% 25% 50%;background:#0e263d90;box-shadow:0 0 0 5px #65e5ff15,0 0 22px #65e5ff25;color:#d4faff}
+:root[data-style="future"] .home-hero .light-pin[aria-pressed="true"]{background:#a8e9ff;color:#11253c}
+:root[data-style="future"] .home .light-scene figcaption.room-console{border-top:1px solid #65e5ff70;background:linear-gradient(180deg,#11263cdb,#0b1220f5);backdrop-filter:blur(18px);box-shadow:0 -8px 35px #65e5ff0b}
+:root[data-style="future"] .scene-presets button{border:1px solid #65e5ff40;border-radius:.25rem 1rem .25rem 1rem}
+@media(max-width:58rem){:root[data-style="palace"] .home-hero .light-scene:after,:root[data-style="future"] .home-hero .light-scene:after{inset:5px;background-size:42px 42px,90px 27px}}

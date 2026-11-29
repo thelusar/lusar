@@ -37,9 +37,14 @@ await open('/payment');d=f.contentDocument;
 require(d.documentElement.dataset.style==='signature','Reload persistence');
 for(const path of PAGES){await open('/'+path);d=f.contentDocument;w=f.contentWindow;
 const originalScene=d.querySelector('#scene-image')?.getAttribute('src');
+const atmosphere=d.querySelector('.era-atmosphere');
+require(atmosphere?.getAttribute('aria-hidden')==='true','Decorative layer exposed to assistive technology');
+require(w.getComputedStyle(atmosphere).pointerEvents==='none','Decoration captures input');
 for(const style of ['classic','signature','palace','future']){
 d.querySelector('#style-toggle').click();d.querySelector('[data-style-choice='+style+']').click();
 require(localStorage.getItem('lusar-style')===style,'Saved choice');
+require((w.getComputedStyle(atmosphere).display!=='none')===['palace','future'].includes(style),'Era decoration leaked into another style');
+if(style==='future')require(w.getComputedStyle(d.querySelector('.era-future')).animationName==='none','Reduced motion ignored');
 require(d.querySelector('[data-style-choice='+style+']').getAttribute('aria-checked')==='true','Radio state');
 for(const width of [320,390,1440]){f.width=width;await tick();
 for(const lang of ['ru','hy','en']){const p=d.querySelector('#language');p.value=lang;p.dispatchEvent(new w.Event('change'));
@@ -70,12 +75,14 @@ class Handler(serve.Handler):
             style = args.get('style', ['classic'])[0]
             theme = args.get('theme', ['dark'])[0]
             width = int(args.get('width', ['1440'])[0])
+            page = args.get('page', ['/contacts'])[0]
+            menu = args.get('menu', ['1'])[0] == '1'
             markup = ('<style>body{margin:0;background:#111}iframe{border:0;display:block}</style>'
                       f'<iframe width="{width}" height="1050"></iframe><script>'
                       f'localStorage.setItem("lusar-style",{json.dumps(style)});'
                       f'localStorage.setItem("lusar-theme",{json.dumps(theme)});'
                       'localStorage.setItem("lusar-cookie-choice-v1","essential");'
-                      'const f=document.querySelector("iframe");f.onload=()=>f.contentDocument.querySelector("#style-toggle").click();f.src="/contacts";</script>')
+                      f'const f=document.querySelector("iframe");f.onload=()=>{{if({str(menu).lower()})f.contentDocument.querySelector("#style-toggle").click();}};f.src={json.dumps(page)};</script>')
         else:
             return super().do_GET()
         body = markup.encode('utf-8')

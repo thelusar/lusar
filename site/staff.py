@@ -67,7 +67,7 @@ def page(handler, status, title, content, *, actor=None, active=None, sidebar=''
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{html.escape(title)} · LUSAR</title><script src="/theme.js"></script>'
             f'<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/staff.css?v={UI_VERSION}">'
-            '<link rel="stylesheet" href="/styles.css?v=1"><script src="/styles.js?v=1"></script>'
+            '<link rel="stylesheet" href="/styles.css?v=2"><script src="/styles.js?v=2"></script>'
             f'<script type="module" src="/staff.js?v={UI_VERSION}"></script></head><body class="staff-page">{layout}</body></html>').encode()
     handler.send_response(status)
     handler.send_header('Content-Type', 'text/html; charset=utf-8')

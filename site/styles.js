@@ -8,6 +8,32 @@
   catch { root.dataset.style = 'classic'; }
 
   document.addEventListener('DOMContentLoaded', () => {
+    const atmosphere = document.createElement('div');
+    atmosphere.className = 'era-atmosphere';
+    atmosphere.setAttribute('aria-hidden', 'true');
+    atmosphere.innerHTML = `<svg class="era-palace" viewBox="0 0 1440 1000" preserveAspectRatio="none" fill="none" stroke="currentColor"><path d="M24 1000V150Q24 24 150 24h1140q126 0 126 126v850M36 1000V150Q36 36 150 36h1140q114 0 114 114v850"/><path d="M54 1000V180Q54 54 180 54h1080q126 0 126 126v820" stroke-dasharray="1 8"/><path d="M24 160q90 0 90-90M1416 160q-90 0-90-90M8 270h45M1387 270h45"/></svg><svg class="era-future" viewBox="0 0 1440 1000" fill="none" stroke="currentColor"><g transform="translate(1130 260) rotate(-28)"><ellipse rx="400" ry="190" stroke-width=".8"/><ellipse rx="370" ry="175" stroke-dasharray="2 16"/><ellipse rx="420" ry="210" stroke-dasharray="210 600" stroke-width="2"/><ellipse rx="310" ry="390" stroke-width=".5"/><circle r="240" stroke-dasharray="1 9"/><circle cx="400" r="5" fill="currentColor"/></g><path d="M0 720h180l90-90h240M1440 880h-260l-70-70H980" stroke-width=".7"/><circle cx="510" cy="630" r="4"/><circle cx="980" cy="810" r="4"/></svg>`;
+    document.body.prepend(atmosphere);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(pointer: fine)');
+    let frame = 0;
+    let activeSurface = null;
+    document.addEventListener('pointermove', event => {
+      if (root.dataset.style !== 'future' || motion.matches || !finePointer.matches) return;
+      const surface = event.target.closest('.info-cards>section,.offer-card,.journal-card,.order-summary,.account-card,.store-location,.product-tiles>li');
+      if (activeSurface && activeSurface !== surface) {
+        activeSurface.style.removeProperty('--pointer-x');
+        activeSurface.style.removeProperty('--pointer-y');
+      }
+      activeSurface = surface;
+      cancelAnimationFrame(frame);
+      if (!surface) return;
+      const {clientX, clientY} = event;
+      frame = requestAnimationFrame(() => {
+        const bounds = surface.getBoundingClientRect();
+        surface.style.setProperty('--pointer-x', `${clientX - bounds.left}px`);
+        surface.style.setProperty('--pointer-y', `${clientY - bounds.top}px`);
+      });
+    }, {passive:true});
     const theme = document.querySelector('#theme-toggle');
     if (!theme) return;
     const labels = {
