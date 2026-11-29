@@ -1,5 +1,11 @@
 # LUSAR storefront
 
+## Appearance styles
+
+The button beside the light/dark toggle opens four visual styles: Classic (existing default), Signature (the supplied logo's turquoise #43ccc4 with black/white), Palace (plum, gold, serif headings and gilt details), and Future (cool metal and translucent surfaces). Every style supports the existing light and dark modes independently. `styles.js` validates and restores `lusar-style` before rendering; the choice is local to the browser and persists across pages. The chooser supports RU/HY/EN, radio keyboard navigation, Escape, outside click and focus restoration. Public and protected staff pages load the same appearance assets; no business or access rules change.
+
+`styles.css` changes palettes, typography and surface treatment only. The main room, curtain, lighting controls, product images, catalogue data and page structure are preserved. No external fonts or logo-sized raster payloads are loaded. To check selection, navigation persistence and 2,232 responsive language/style/mode states across 31 pages, run `python site/check_styles.py`. Optional `--screenshots <directory>` exports all eight style/mode previews.
+
 Production: **https://lusar.am**, Render `lusar-staging`, branch `lusar-next`. Auth0, PostgreSQL and catalogue sync are active. The Render hostname remains password protected. On 20 November 2026 the live catalogue contained 61 products; `storefront.json` is a deterministic local test snapshot, not the current live inventory. A real encrypted production backup and isolated PostgreSQL 18 restore were verified on 20 November. See [RECOVERY.md](RECOVERY.md) for the evidence, manual backup instructions and the still-unresolved database expiry on 4 December. Paid upgrades, off-site storage and automatic scheduling were explicitly deferred by the owner.
 
 Run from the repository root with Python 3.12:

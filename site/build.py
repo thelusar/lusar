@@ -264,8 +264,8 @@ def write(path, title, body, draft=False, *, description="", image="", structure
     target.write_text(f"""<!doctype html>
 <html lang="ru" data-catalog-revision="{CATALOG_REVISION}"{analytics}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 {robots}{canonical}{metadata}<title>{html.escape(title)} — LUSAR</title>
-<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/storefront.css"><link rel="expect" href="#main" blocking="render">
-<script src="/theme.js"></script><script src="/account-session.js" defer></script>{scripts}</head>
+<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/storefront.css"><link rel="stylesheet" href="/styles.css"><link rel="expect" href="#main" blocking="render">
+<script src="/theme.js"></script><script src="/styles.js"></script><script src="/account-session.js" defer></script>{scripts}</head>
 <body><a class="skip-link" href="#main">К содержанию</a>{header_markup()}
 <main id="main" tabindex="-1" class="{page_class}">{page_heading}{body}</main>
 {footer_markup()}
@@ -902,7 +902,7 @@ for asset in ("staff.css", "staff.js"):
 (OUT / "theme.js").write_bytes((ROOT / "theme.js").read_bytes())
 (OUT / "locale.js").write_text((ROOT / "locale.js").read_text(encoding="utf-8").replace(
     '  const labels =', '  Object.assign(translations, ' + json.dumps(design.TRANSLATIONS,ensure_ascii=False) + ');\n  const labels ='), encoding="utf-8")
-for asset in ("storefront.css", "storefront.js"):
+for asset in ("storefront.css", "storefront.js", "styles.css", "styles.js"):
     (OUT / asset).write_bytes((ROOT / asset).read_bytes())
 (OUT / "editorial").mkdir(exist_ok=True)
 # Continue each photograph's edge colours through its containment area.
