@@ -132,6 +132,12 @@ def public_origin():
         return ""
     if mode != "production":
         raise SystemExit("LUSAR_SITE_MODE must be staging or production.")
+    if showroom.enabled():
+        origin = os.environ.get("LUSAR_PUBLIC_ORIGIN", "").strip().rstrip("/")
+        parsed = urlsplit(origin)
+        if parsed.scheme != "https" or not parsed.netloc or parsed.path or parsed.query or parsed.fragment:
+            raise SystemExit("Production showroom requires LUSAR_PUBLIC_ORIGIN (HTTPS).")
+        return origin
     config = serve.customer_accounts.Config.environment()
     if not config.enabled or not config.secure or not os.environ.get("LUSAR_PUBLIC_ORIGIN", "").strip():
         raise SystemExit("Production requires LUSAR_PUBLIC_ORIGIN (HTTPS) and configured customer authentication.")
@@ -160,17 +166,21 @@ def main():
         if not read_only:
             ai_limits.configure(serve.DATABASE)
         catalog = CatalogService(Path(directory) / "catalog")
-        try:
-            catalog.refresh()
-        except CatalogUnavailable:
-            pass
-        catalog.start()
         lusar_ai.CATALOG_READER = catalog.current_data
         try:
             handler = showroom.handler(StagingHandler) if read_only else StagingHandler
             with serve.ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "10000"))), handler) as server:
                 server.catalog_service = catalog
                 server.public_origin = origin
+                # Bind the web port before contacting external services. Render's
+                # port scan must not depend on catalog availability or build time.
+                catalog.start()
+                def refresh_catalog():
+                    try:
+                        catalog.refresh()
+                    except CatalogUnavailable:
+                        pass
+                Thread(target=refresh_catalog, name="lusar-catalog-initial", daemon=True).start()
                 server.ai_bot = None if read_only else ai_telegram.start_bot()
                 if server.ai_bot is not None:
                     ai_telegram.start_webhook(server.ai_bot)
