@@ -1,5 +1,13 @@
 # LUSAR storefront
 
+## Temporary showroom — 7 December 2026
+
+`site/showroom.json` explicitly enables read-only mode while the Render PostgreSQL database is suspended. Startup skips database initialization, AI and Telegram workers. Pages and the existing external catalog feed remain available; no temporary orders database is substituted. Checkout, accounts, staff pages, tracking and AI lead to a multilingual contact page. All POST requests are rejected with 503; old account requests also fail closed so cached pages do not clear customer cart ownership. Session cookies and browser shopping selections are preserved. `/healthz` explicitly reports `mode: showroom`, disabled transactional services and catalog readiness. The seed catalog is not served before a successful external refresh.
+
+After the existing database is resumed, set `enabled` to `false` and deploy. The original production startup, storage, account and AI paths then apply unchanged. Verify database health, login and order processing before announcing full recovery. This temporary mode does not extend the database retention deadline shown by Render: 18 December 2026 at 15:48 Asia/Yerevan.
+
+Validation: `python -m unittest discover -s site -p test_showroom.py`.
+
 ## Appearance styles
 
 The button beside the light/dark toggle opens four visual styles: Classic (existing default), Signature (the supplied logo's turquoise #43ccc4 with black/white), Palace (plum, gold, serif headings and gilt details), and Future (cool metal and translucent surfaces). Every style supports the existing light and dark modes independently. `styles.js` validates and restores `lusar-style` before rendering; the choice is local to the browser and persists across pages. The chooser supports RU/HY/EN, radio keyboard navigation, Escape, outside click and focus restoration. Public and protected staff pages load the same appearance assets; no business or access rules change.

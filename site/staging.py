@@ -16,6 +16,7 @@ import notify_orders
 import serve
 import order_storage
 import staff
+import showroom
 from catalog_runtime import CatalogService, CatalogUnavailable
 
 
@@ -146,15 +147,18 @@ def main():
         raise SystemExit("Set LUSAR_STAGING_PASSWORD to a generated secret of at least 24 characters.")
     StagingHandler.staging_auth = b"Basic " + base64.b64encode(f"manager:{password}".encode())
     origin = public_origin()
-    try:
-        order_storage.initialize()
-    except order_storage.DatabaseError:
-        raise SystemExit("PostgreSQL connection or migration failed. Check Render database settings.") from None
+    read_only = showroom.enabled()
+    if not read_only:
+        try:
+            order_storage.initialize()
+        except order_storage.DatabaseError:
+            raise SystemExit("PostgreSQL connection or migration failed. Check Render database settings.") from None
     with TemporaryDirectory(prefix="lusar-staging-") as directory:
         serve.DATABASE = Path(directory) / "orders.sqlite"
-        if not order_storage.DATABASE_URL:
+        if not read_only and not order_storage.DATABASE_URL:
             order_storage.initialize(serve.DATABASE)
-        ai_limits.configure(serve.DATABASE)
+        if not read_only:
+            ai_limits.configure(serve.DATABASE)
         catalog = CatalogService(Path(directory) / "catalog")
         try:
             catalog.refresh()
@@ -163,13 +167,14 @@ def main():
         catalog.start()
         lusar_ai.CATALOG_READER = catalog.current_data
         try:
-            with serve.ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "10000"))), StagingHandler) as server:
+            handler = showroom.handler(StagingHandler) if read_only else StagingHandler
+            with serve.ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "10000"))), handler) as server:
                 server.catalog_service = catalog
                 server.public_origin = origin
-                server.ai_bot = ai_telegram.start_bot()
+                server.ai_bot = None if read_only else ai_telegram.start_bot()
                 if server.ai_bot is not None:
                     ai_telegram.start_webhook(server.ai_bot)
-                if order_storage.DATABASE_URL and os.environ.get("LUSAR_TELEGRAM_BOT_TOKEN"):
+                if not read_only and order_storage.DATABASE_URL and os.environ.get("LUSAR_TELEGRAM_BOT_TOKEN"):
                     try:
                         sender = notify_orders.sender_from_environment(expected_group="LUSAR — заявки")
                     except ValueError as error:
