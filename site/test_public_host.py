@@ -85,12 +85,18 @@ class PublicHostTests(unittest.TestCase):
         self.assertEqual(self.request(host='lusar-staging.onrender.com', method='HEAD')[0], 401)
 
     def test_production_fails_closed_without_required_configuration(self):
-        with patch.dict(os.environ, {'LUSAR_SITE_MODE': 'production'}):
+        with patch.object(staging.showroom, 'enabled', return_value=False), \
+             patch.dict(os.environ, {'LUSAR_SITE_MODE': 'production'}):
             with self.assertRaises(SystemExit):
                 staging.public_origin()
         with patch.dict(os.environ, {'LUSAR_SITE_MODE': 'typo'}):
             with self.assertRaises(SystemExit):
                 staging.public_origin()
+
+    def test_production_showroom_does_not_require_database_or_auth(self):
+        with patch.dict(os.environ, {'LUSAR_SITE_MODE': 'production',
+                                     'LUSAR_PUBLIC_ORIGIN': 'https://lusar.am'}, clear=True):
+            self.assertEqual(staging.public_origin(), 'https://lusar.am')
 
     def test_health_returns_503_when_database_is_unavailable(self):
         self.server.catalog_service = SimpleNamespace(status=lambda: {"synchronized": True},
