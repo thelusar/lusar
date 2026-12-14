@@ -155,6 +155,9 @@ def main():
     StagingHandler.staging_auth = b"Basic " + base64.b64encode(f"manager:{password}".encode())
     origin = public_origin()
     read_only = showroom.enabled()
+    if origin.rstrip("/") == catalog_store.ORIGIN and not read_only:
+        # Set LUSAR_CATALOG_SOURCE=external to roll back to the original feed.
+        os.environ.setdefault("LUSAR_CATALOG_SOURCE", "internal")
     if not read_only:
         try:
             order_storage.initialize()

@@ -909,7 +909,9 @@ for asset in ("storefront.css", "storefront.js", "styles.css", "styles.js"):
 # The fixture itself retains object-fit: contain, including in dynamic saved lists.
 photo_surfaces = json.loads((ROOT / "photo-surfaces.json").read_text(encoding="utf-8"))
 photo_rules = []
+image_urls = {image["id"]: image["url"] for product in data["products"] for image in product["images"]}
 for photo_url, surface in photo_surfaces.items():
+    photo_url = image_urls.get(photo_url.rsplit("/", 1)[-1], photo_url)
     if not re.fullmatch(r"linear-gradient\(180deg,(?:#[0-9a-f]{6} [0-9]+%,?)+\)", surface):
         raise ValueError("Invalid photograph surface")
     selector = ':is(.product-thumb,.category-photo,.product-photo,.wishlist-photo,.cart-row-photo):has(>img[src=' + json.dumps(photo_url) + '])'
