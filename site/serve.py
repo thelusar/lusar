@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 import order_storage
 import customer_accounts
 import staff
+import catalog_panel
 import staff_ui as ui
 import order_transfer
 from threading import Lock
@@ -289,12 +290,16 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_HEAD() if self.command == "HEAD" else super().do_GET()
 
     def do_HEAD(self):
+        if catalog_panel.handle(self):
+            return
         if urlsplit(self.path).path.rstrip('/') in {staff.ORDERS_PATH.rstrip('/'), staff.ACCESS_PATH,
                                                    staff.TRANSFER_PATH, staff.TRANSFER_PATH + '/template'}:
             return self.do_GET()
         return self.public_redirect()
 
     def do_GET(self):
+        if catalog_panel.handle(self):
+            return
         if self.customer_service().get(self):
             return
         if urlsplit(self.path).path == "/api/catalog":
@@ -460,6 +465,8 @@ class Handler(SimpleHTTPRequestHandler):
                           active='overview' if overview else 'orders', sidebar=sidebar)
 
     def do_POST(self):
+        if catalog_panel.handle(self):
+            return
         if self.customer_service().post(self):
             return
         if self.path in {staff.TRANSFER_PATH + '/import', staff.TRANSFER_PATH + '/export'}:

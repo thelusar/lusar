@@ -1,4 +1,5 @@
 """Shared presentation for the staff workspace."""
+import os
 from datetime import datetime, timedelta, timezone
 from html import escape
 from urllib.parse import parse_qs, urlsplit
@@ -232,6 +233,8 @@ def layout(title, content, *, actor=None, active=None, role_label='', sidebar=''
         return (f'<header class="staff-guest-bar">{brand}{theme}</header><main class="staff-gate">'
                 f'<div class="staff-surface"><p class="staff-kicker">Рабочее пространство</p>'
                 f'<h1>{escape(title)}</h1>{content}</div></main>')
+    catalog = ('<a href="/manager/catalog/">' + icon('box') + 'Каталог</a>'
+               if os.environ.get('LUSAR_CATALOG_SOURCE') == 'internal' else '')
     orders_current = ' aria-current="page"' if active == 'orders' else ''
     overview_current = ' aria-current="page"' if active == 'overview' else ''
     access_current = ' aria-current="page"' if active == 'access' else ''
@@ -248,7 +251,7 @@ def layout(title, content, *, actor=None, active=None, role_label='', sidebar=''
             f'<aside class="staff-sidebar"><div class="staff-brand-row">{brand}{theme}</div>{profile}'
             f'<p class="staff-kicker">Рабочие разделы</p>'
             f'<nav class="staff-section-nav" aria-label="Рабочие разделы"><a href="/manager/orders/"{overview_current}>{icon("overview")}Обзор</a>'
-            f'<a href="/manager/orders/?view=orders"{orders_current}>{icon("orders")}Заказы</a>{transfer}{access}</nav>'
+            f'<a href="/manager/orders/?view=orders"{orders_current}>{icon("orders")}Заказы</a>{catalog}{transfer}{access}</nav>'
             f'<div class="staff-team-slot">{sidebar}</div>'
             f'<nav class="staff-sidebar-footer" aria-label="Личные ссылки">'
             f'<a href="/" aria-label="На сайт" title="На сайт">{icon("arrow")}<span>На сайт</span></a></nav></aside>'

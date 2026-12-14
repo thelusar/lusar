@@ -65,7 +65,7 @@ def validate(data):
                 for entry in entries
             ):
                 raise ValueError(f"Некорректное поле карточки: {key}.")
-        if any(not re.fullmatch(r"https://lusar-catalog-studio\.sovazones\.chatgpt\.site/api/storefront/photo/[a-f0-9-]{36}", entry["url"])
+        if any(not re.fullmatch(r"https://(?:lusar-catalog-studio\.sovazones\.chatgpt\.site/api/storefront/photo|lusar\.am/media/catalog)/[a-f0-9-]{36}", entry["url"])
                for entry in product["images"]):
             raise ValueError("Неожиданный адрес фотографии.")
 

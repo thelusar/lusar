@@ -17,6 +17,7 @@ import serve
 import order_storage
 import staff
 import showroom
+import catalog_store
 from catalog_runtime import CatalogService, CatalogUnavailable
 
 
@@ -165,7 +166,13 @@ def main():
             order_storage.initialize(serve.DATABASE)
         if not read_only:
             ai_limits.configure(serve.DATABASE)
-        catalog = CatalogService(Path(directory) / "catalog")
+        if catalog_store.enabled() and not read_only:
+            if not order_storage.DATABASE_URL:
+                raise SystemExit("Internal catalogue requires PostgreSQL")
+            catalog = CatalogService(Path(directory) / "catalog", fetcher=catalog_store.fetch)
+            catalog.refresh()
+        else:
+            catalog = CatalogService(Path(directory) / "catalog")
         lusar_ai.CATALOG_READER = catalog.current_data
         try:
             handler = showroom.handler(StagingHandler) if read_only else StagingHandler
