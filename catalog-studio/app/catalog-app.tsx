@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useMemo, useCallback, type ReactNode, type CSSProperties } from "react";
-import { Globe, ClipboardList, Package, FolderTree, Plus, Search, Download, Copy, ImagePlus, Image as ImageIcon, Check, CheckCheck, X, Trash2, Settings2, Save, Loader2, ShieldCheck, Link2, FileText, GripVertical, LayoutGrid, List, SlidersHorizontal, AlertCircle, Cloud, LogOut, Sparkles, ChevronRight, Circle, RefreshCw } from "lucide-react";
+import { Moon, Sun, Globe, ClipboardList, Package, FolderTree, Plus, Search, Download, Copy, ImagePlus, Image as ImageIcon, Check, CheckCheck, X, Trash2, Settings2, Save, Loader2, ShieldCheck, Link2, FileText, GripVertical, LayoutGrid, List, SlidersHorizontal, AlertCircle, Cloud, LogOut, Sparkles, ChevronRight, Circle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -31,6 +31,14 @@ function Brand() { return <div className="brand"><span className="brand-mark">L<
 const fail = (e: unknown) => toast.error(e instanceof Error ? e.message : "Не удалось выполнить действие.");
 
 export default function CatalogApp() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.catalogTheme === "dark");
+  function toggleTheme() {
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.catalogTheme = theme;
+    setDark(!dark);
+    try { localStorage.setItem("lusar.catalog.theme", theme); } catch { /* Session only */ }
+  }
+  const themeLabel = dark ? "Светлая тема" : "Тёмная тема";
   const [loading, setLoading] = useState(true), [locked, setLocked] = useState(false), [error, setError] = useState("");
   const [categories, setCategories] = useState<Category[]>([]), [products, setProducts] = useState<Product[]>([]);
   const [view, setView] = useState<"products" | "categories">("products"), [filter, setFilter] = useState("all"), [selected, setSelected] = useState<Product | null>(null);
@@ -69,9 +77,12 @@ export default function CatalogApp() {
   return <SidebarProvider style={{"--sidebar-width":"260px"} as CSSProperties}><StudioSidebar categories={categories} products={products} view={view} filter={filter} onNavigate={(v,f)=>{setView(v);setFilter(f || "all");setSelected(null);}} onNewCategory={()=>setCategoryModal("new")} selected={!!selected}/><SidebarInset className="studio-main"><header className="topbar"><div className="topbar-left"><SidebarTrigger aria-label="Открыть меню"/><span className="workspace-label">Рабочее пространство</span><span className="top-divider"/><span className="brand-sub">Каталог Lusar</span></div><nav className="top-actions" aria-label="Навигация LUSAR">
     <a className="studio-link" href="/" target="_blank" rel="noopener"><Globe size={16}/>На сайт</a>
     <a className="studio-link orders-link" href="/manager/orders/" target="_blank" rel="noopener"><ClipboardList size={16}/><span className="orders-full">Панель заказов</span><span className="orders-short">Заказы</span></a>
+    <button type="button" className="studio-link theme-toggle" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>
+      {dark ? <Sun size={18}/> : <Moon size={18}/>}
+    </button>
   </nav></header>
     {error ? <div className="load-error"><AlertCircle/><h2>Не удалось открыть каталог</h2><p>{error}</p><Button onClick={()=>void load()}><RefreshCw size={16}/>Повторить</Button></div> : selected ? <ProductEditor key={selected.id} initial={selected} categories={categories} onSaved={onSaved} onClose={()=>setSelected(null)} onOpen={p=>{onSaved(p);setSelected(p);}} onCreate={create} onDeleted={id=>{setProducts(ps=>ps.filter(p=>p.id!==id));setSelected(null);}} onCategory={()=>setCategoryModal("new")}/> : view === "categories" ? <CategoriesView categories={categories} products={products} onEdit={setCategoryModal} onNew={()=>setCategoryModal("new")} onBrowse={id=>{setFilter(id);setView("products");}}/> : <ProductsView categories={categories} products={products} filter={filter} setFilter={setFilter} onOpen={setSelected} onNew={()=>setNewModal(true)} onExport={exportCatalog} exporting={exporting} onSaved={onSaved}/>}
-    </SidebarInset><NewProductDialog open={newModal} onOpenChange={setNewModal} categories={categories} initialCategory={filter} onCreate={create} busy={busy} onNewCategory={()=>{setNewModal(false);setCategoryModal("new");}}/>{categoryModal && <CategoryDialog initial={categoryModal} categories={categories} onClose={()=>setCategoryModal(null)} onSaved={c=>{setCategories(cs=>cs.some(x=>x.id===c.id)?cs.map(x=>x.id===c.id?c:x):[...cs,c]);}} onDeleted={id=>{setCategories(cs=>cs.filter(c=>c.id!==id));if(filter===id)setFilter("all");}}/>}<Toaster position="bottom-right"/></SidebarProvider>;
+    </SidebarInset><NewProductDialog open={newModal} onOpenChange={setNewModal} categories={categories} initialCategory={filter} onCreate={create} busy={busy} onNewCategory={()=>{setNewModal(false);setCategoryModal("new");}}/>{categoryModal && <CategoryDialog initial={categoryModal} categories={categories} onClose={()=>setCategoryModal(null)} onSaved={c=>{setCategories(cs=>cs.some(x=>x.id===c.id)?cs.map(x=>x.id===c.id?c:x):[...cs,c]);}} onDeleted={id=>{setCategories(cs=>cs.filter(c=>c.id!==id));if(filter===id)setFilter("all");}}/>}<Toaster theme={dark ? "dark" : "light"} position="bottom-right"/></SidebarProvider>;
 }
 
 function StudioSidebar({categories,products,view,filter,onNavigate,onNewCategory,selected}:{categories:Category[];products:Product[];view:string;filter:string;onNavigate:(v:"products"|"categories",f?:string)=>void;onNewCategory:()=>void;selected:boolean}) {
