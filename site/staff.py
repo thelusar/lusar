@@ -88,8 +88,9 @@ def sign_in_page(handler, destination, actor):
         return page(handler, 403, 'Доступ к панели сотрудников',
                     '<p>Передайте администратору код аккаунта, чтобы получить доступ.</p>'
                     f'<p><code>{html.escape(actor.id)}</code></p><a class="staff-button" data-staff-login href="{url}">Войти другим аккаунтом</a>')
+    section = 'каталог' if destination.rstrip('/') == '/manager/catalog' else 'заказы'
     return page(handler, 401, 'Панель сотрудников',
-                f'<p>Войдите в рабочий аккаунт, чтобы открыть заказы.</p><a class="staff-button staff-primary" data-staff-login href="{url}">Войти в LUSAR</a>')
+                f'<p>Войдите в рабочий аккаунт, чтобы открыть {section}.</p><a class="staff-button staff-primary" data-staff-login href="{url}">Войти в LUSAR</a>')
 
 
 def require_origin(handler, actor):
