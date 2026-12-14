@@ -367,6 +367,7 @@ kbd { font-family:inherit; font-size:11px; color:#969ba4; border:1px solid #e7e9
 
 :root[data-catalog-theme="dark"] {
   color-scheme:dark;
+  & [data-slot="sidebar-container"] { border-color:var(--sidebar-border); }
   --background:#121316; --foreground:#efeff1; --card:#1c1e22; --card-foreground:var(--foreground);
   --popover:#23252a; --popover-foreground:var(--foreground);
   --primary:#e2c28b; --primary-foreground:#241e15;
