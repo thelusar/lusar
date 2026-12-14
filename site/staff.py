@@ -17,7 +17,7 @@ ORDERS_PATH = '/manager/orders/'
 DELETE_ORDER_PATH = ORDERS_PATH + 'delete'
 ACCESS_PATH = '/manager/access'
 TRANSFER_PATH = '/manager/orders-transfer'
-UI_VERSION = 14
+UI_VERSION = 15
 
 
 def account_id(value):

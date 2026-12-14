@@ -134,6 +134,13 @@ def chart_days(days):
             f'<thead><tr><th scope="col">Дата</th><th scope="col">Заявки</th></tr></thead><tbody>{rows}</tbody></table>')
 
 
+def quick_links():
+    return ('<nav class="staff-shortcuts" aria-label="Быстрые ссылки">'
+                 f'<a href="/" target="_blank" rel="noopener">{icon("arrow")}На сайт</a>'
+                 + (f'<a href="/manager/catalog/" target="_blank" rel="noopener">{icon("box")}Панель каталога</a>'
+                    if os.environ.get('LUSAR_CATALOG_SOURCE') == 'internal' else '') + '</nav>')
+
+
 def orders_overview(counts, dates, queue, analytics):
     today = datetime.now(YEREVAN).date()
     moments = [moment for value in dates if (moment := local_time(value))]
@@ -177,9 +184,9 @@ def orders_overview(counts, dates, queue, analytics):
     visitor_note = 'Визиты и время на сайте доступны в отчётах.' if reports else 'Счётчики для этого окружения не настроены.'
     return ('<div id="staff-overview"><div class="staff-hero"><div class="staff-hero-content">'
             '<p class="staff-eyebrow">Рабочий кабинет</p><h1>Обзор заказов</h1></div>'
-            '<div class="staff-hero-actions">'
+            f'<div class="staff-hero-tools">{quick_links()}<div class="staff-hero-actions">'
             f'<a class="staff-button staff-primary" href="?view=orders&amp;status=new">К новым заявкам {icon("chevron-right")}</a>'
-            f'<a class="staff-find-link" href="#orders-title">{icon("search")} Найти заказ</a></div>'
+            f'<a class="staff-find-link" href="#orders-title">{icon("search")} Найти заказ</a></div></div>'
             '<div class="staff-hero-light" aria-hidden="true"></div></div>'
             f'<section class="staff-metrics" aria-label="Заказы по статусам">{tiles}</section>'
             '<div class="staff-overview-grid"><section class="staff-surface staff-chart" aria-labelledby="staff-chart-title">'
@@ -235,10 +242,6 @@ def layout(title, content, *, actor=None, active=None, role_label='', sidebar=''
                 f'<h1>{escape(title)}</h1>{content}</div></main>')
     catalog = ('<a href="/manager/catalog/">' + icon('box') + 'Каталог</a>'
                if os.environ.get('LUSAR_CATALOG_SOURCE') == 'internal' else '')
-    shortcuts = ('<nav class="staff-shortcuts" aria-label="Быстрые ссылки">'
-                 f'<a href="/" target="_blank" rel="noopener">{icon("arrow")}На сайт</a>'
-                 + (f'<a href="/manager/catalog/" target="_blank" rel="noopener">{icon("box")}Панель каталога</a>'
-                    if catalog else '') + '</nav>')
     orders_current = ' aria-current="page"' if active == 'orders' else ''
     overview_current = ' aria-current="page"' if active == 'overview' else ''
     access_current = ' aria-current="page"' if active == 'access' else ''
@@ -257,4 +260,4 @@ def layout(title, content, *, actor=None, active=None, role_label='', sidebar=''
             f'<nav class="staff-section-nav" aria-label="Рабочие разделы"><a href="/manager/orders/"{overview_current}>{icon("overview")}Обзор</a>'
             f'<a href="/manager/orders/?view=orders"{orders_current}>{icon("orders")}Заказы</a>{catalog}{transfer}{access}</nav>'
             f'<div class="staff-team-slot">{sidebar}</div></aside>'
-            f'<main id="staff-main" class="staff-main" tabindex="-1">{shortcuts}{content}</main></div>')
+            f'<main id="staff-main" class="staff-main" tabindex="-1">{"" if active == "overview" else quick_links()}{content}</main></div>')
