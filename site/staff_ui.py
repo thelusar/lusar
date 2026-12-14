@@ -235,6 +235,10 @@ def layout(title, content, *, actor=None, active=None, role_label='', sidebar=''
                 f'<h1>{escape(title)}</h1>{content}</div></main>')
     catalog = ('<a href="/manager/catalog/">' + icon('box') + 'Каталог</a>'
                if os.environ.get('LUSAR_CATALOG_SOURCE') == 'internal' else '')
+    shortcuts = ('<nav class="staff-shortcuts" aria-label="Быстрые ссылки">'
+                 f'<a href="/" target="_blank" rel="noopener">{icon("arrow")}На сайт</a>'
+                 + (f'<a href="/manager/catalog/" target="_blank" rel="noopener">{icon("box")}Панель каталога</a>'
+                    if catalog else '') + '</nav>')
     orders_current = ' aria-current="page"' if active == 'orders' else ''
     overview_current = ' aria-current="page"' if active == 'overview' else ''
     access_current = ' aria-current="page"' if active == 'access' else ''
@@ -252,7 +256,5 @@ def layout(title, content, *, actor=None, active=None, role_label='', sidebar=''
             f'<p class="staff-kicker">Рабочие разделы</p>'
             f'<nav class="staff-section-nav" aria-label="Рабочие разделы"><a href="/manager/orders/"{overview_current}>{icon("overview")}Обзор</a>'
             f'<a href="/manager/orders/?view=orders"{orders_current}>{icon("orders")}Заказы</a>{catalog}{transfer}{access}</nav>'
-            f'<div class="staff-team-slot">{sidebar}</div>'
-            f'<nav class="staff-sidebar-footer" aria-label="Личные ссылки">'
-            f'<a href="/" aria-label="На сайт" title="На сайт">{icon("arrow")}<span>На сайт</span></a></nav></aside>'
-            f'<main id="staff-main" class="staff-main" tabindex="-1">{content}</main></div>')
+            f'<div class="staff-team-slot">{sidebar}</div></aside>'
+            f'<main id="staff-main" class="staff-main" tabindex="-1">{shortcuts}{content}</main></div>')
