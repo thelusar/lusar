@@ -535,7 +535,7 @@ write("", "Свет для жизни", (ROOT / "hero.html").read_text(encoding=
       '</div></section>' + design.home_editorial(),
       description="Светильники LUSAR для дома и проектов. Каталог освещения и примерка светильников в вашем интерьере с Lusar AI.")
 write("catalog", "Каталог освещения",
-      '<div class="section-heading catalog-heading"><div><span class="eyebrow">LUSAR · Коллекция света</span><h1>Каталог освещения</h1><p>От света над семейным столом до бра у любимого кресла. Выбирайте по комнате, форме и характеру света.</p></div><nav aria-label="Подбор света">' +
+      '<div class="section-heading catalog-heading"><div><span class="eyebrow">LUSAR · Коллекция света</span><h1>Каталог освещения</h1></div><nav aria-label="Подбор света">' +
       link("rooms", "По комнатам") + link("brands", "Бренды") + '</nav></div>' +
       '<section class="catalog-products" id="catalog-products" aria-label="Все светильники">' +
       product_grid(sorted(data["products"], key=lambda item: list(categories).index(item["categoryId"])), sidebar=True) + '</section>',
@@ -621,8 +621,8 @@ for item in data["products"]:
           f'<p role="status" id="cart-status"></p><p id="cart-next" hidden>{link("cart/", "Перейти в корзину")}</p>'
           '<div class="product-ai-note">' + nav_icon("spark") +
           f'<div>{link("ai?product=" + quote(item["id"], safe=""), "Примерить в моей комнате")}'
-          '<p>Посмотрите, как светильник впишется в ваш интерьер.</p></div></div>'
-          f'<p>{link("support?product=" + quote(item["id"], safe=""), "Уточнить по товару")}</p>'
+          '</div>'
+          f'<span>{link("support?product=" + quote(item["id"], safe=""), "Уточнить по товару")}</span></div>'
           '</div></section><div class="product-details"><section><h2>О светильнике</h2>'
           f'<p data-locale-source>{html.escape(item["description"])}</p>{brand_link}</section>'
           f'<section><h2>Характеристики</h2><dl>{specs}</dl></section></div>' + related_section,
