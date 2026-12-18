@@ -410,3 +410,26 @@ main:has(> .product-layout) {
   .product-photo img { max-height: 31svh; }
   .product-info .product-highlights { margin-block: .6rem; padding-block: .5rem; }
 }
+
+/* Keep focus inside the field, including the search icon. */
+body:not(.staff-page) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=submit],[type=button]),textarea,select):focus,
+body:not(.staff-page) :is(.language-control,.upload-zone):focus-within {
+  outline: 1px solid var(--form-accent);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+body:not(.staff-page) .catalog-search > span:not(.visually-hidden):focus-within {
+  border-color: var(--form-accent);
+}
+body:not(.staff-page) .catalog-tools .catalog-search input:focus { outline: none; }
+
+.related-products .product-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.related-products .product-tiles > li { max-width: 22rem; }
+@media (max-width: 36rem) {
+  .related-products .product-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .related-products .product-tiles > li:only-child { grid-column: 1 / -1; max-width: 18rem; }
+}
+.product-tiles .product-thumb { max-height: 60svh; }
+.article-cover img, .room-card img, .home-ai-photo img { max-height: 72svh; }
