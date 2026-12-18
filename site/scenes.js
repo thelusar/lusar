@@ -42,11 +42,11 @@
   function announce(text) {$('#scene-caption').textContent=text;}
   function renderCurtain() {
     const closure=Number(curtain.value), closed=closure/100, opening=100-closure;
-    const edge=28.2+closed*17.2;
-    // Follow the perspective of the window's top and bottom rails.
-    curtainLayer.style.clipPath=`polygon(24.1% 1.9%,${edge}% ${9.4+closed*13.9}%,${edge}% ${82-closed*10.2}%,24.1% 84%)`;
-    // Unfold a dedicated full-resolution fabric asset instead of enlarging a narrow photo crop.
-    curtainLayer.style.setProperty('--drape-width',`${4.1+closed*17.2}%`);
+    // Coordinates in the 1672 x 941 room photograph. The opening moves
+    // independently of the fixed ceiling rail and foreground silhouettes.
+    const edge=472+closed*288;
+    curtainLayer.style.clipPath=`inset(0 ${100*(1-edge/1672)}% 0 0)`;
+    curtainLayer.style.setProperty('--drape-width',`${100*(edge-403)/1672}%`);
     curtainLayer.style.setProperty('--fabric-light',String(.72+opening*.0028));
     sceneImage.style.filter=`brightness(${.18+.82*opening/100})`;
     $('#curtain-value').value=closure+'%';
