@@ -68,6 +68,9 @@ function initializeWorkspace() {
       pageListeners.abort();
       pageListeners = new AbortController();
       main.removeAttribute("data-autosave");
+      // Keep the live controls and their theme/style listeners across section changes.
+      const appearance = main.querySelector(".staff-appearance");
+      if (appearance) incoming.querySelector(".staff-appearance")?.replaceWith(appearance);
       main.replaceChildren(...incoming.childNodes);
       updateTeam(page.querySelector("#staff-team-summary"));
       links.forEach((link, index) => {

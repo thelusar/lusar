@@ -134,6 +134,14 @@ def chart_days(days):
             f'<thead><tr><th scope="col">Дата</th><th scope="col">Заявки</th></tr></thead><tbody>{rows}</tbody></table>')
 
 
+def appearance():
+    return ('<div class="staff-appearance"><button id="theme-toggle" class="staff-icon-button" '
+            'type="button" aria-label="Светлая тема" hidden>'
+            f'{icon("theme")}<svg viewBox="0 0 24 24" width="20" height="20" fill="none" '
+            'stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></button></div>')
+
+
 def quick_links():
     return ('<nav class="staff-shortcuts" aria-label="Быстрые ссылки">'
                  f'<a href="/" target="_blank" rel="noopener">{icon("arrow")}На сайт</a>'
@@ -184,7 +192,7 @@ def orders_overview(counts, dates, queue, analytics):
     visitor_note = 'Визиты и время на сайте доступны в отчётах.' if reports else 'Счётчики для этого окружения не настроены.'
     return ('<div id="staff-overview"><div class="staff-hero"><div class="staff-hero-content">'
             '<p class="staff-eyebrow">Рабочий кабинет</p><h1>Обзор заказов</h1></div>'
-            f'<div class="staff-hero-tools">{quick_links()}<div class="staff-hero-actions">'
+            f'<div class="staff-hero-tools">{appearance()}{quick_links()}<div class="staff-hero-actions">'
             f'<a class="staff-button staff-primary" href="?view=orders&amp;status=new">К новым заявкам {icon("chevron-right")}</a>'
             f'<a class="staff-find-link" href="#orders-title">{icon("search")} Найти заказ</a></div></div>'
             '<div class="staff-hero-light" aria-hidden="true"></div></div>'
@@ -234,10 +242,8 @@ def layout(title, content, *, actor=None, active=None, role_label='', sidebar=''
              '<path d="M12 2v6m0 8v6M2 12h6m8 0h6M5 5l4 4m6 6 4 4M5 19l4-4m6-6 4-4"/>'
              '<circle cx="12" cy="12" r="3.3"/></g><circle cx="12" cy="12" r="1.1" fill="url(#staff-gold)"/>'
              '</svg><span>LUSAR</span></a>')
-    theme = (f'<button id="theme-toggle" class="staff-icon-button" type="button" aria-label="Светлая тема" '
-             f'hidden>{icon("theme")}</button>')
     if not actor or not actor.role:
-        return (f'<header class="staff-guest-bar">{brand}{theme}</header><main class="staff-gate">'
+        return (f'<header class="staff-guest-bar">{brand}{appearance()}</header><main class="staff-gate">'
                 f'<div class="staff-surface"><p class="staff-kicker">Рабочее пространство</p>'
                 f'<h1>{escape(title)}</h1>{content}</div></main>')
     catalog = ('<a href="/manager/catalog/">' + icon('box') + 'Каталог</a>'
@@ -254,10 +260,11 @@ def layout(title, content, *, actor=None, active=None, role_label='', sidebar=''
     profile = (f'<a class="staff-profile" href="/account" title="{escape(actor.email, quote=True)}">'
                f'{avatar(display_name)}<span><strong>{escape(display_name)}</strong><small>{escape(role_label)}</small></span>'
                f'{icon("chevron-right")}</a>') if actor.id else ''
+    tools = '' if active == 'overview' else f'<div class="staff-tools">{appearance()}{quick_links()}</div>'
     return (f'<a class="staff-skip" href="#staff-main">К содержанию</a><div class="staff-workspace">'
-            f'<aside class="staff-sidebar"><div class="staff-brand-row">{brand}{theme}</div>{profile}'
+            f'<aside class="staff-sidebar"><div class="staff-brand-row">{brand}</div>{profile}'
             f'<p class="staff-kicker">Рабочие разделы</p>'
             f'<nav class="staff-section-nav" aria-label="Рабочие разделы"><a href="/manager/orders/"{overview_current}>{icon("overview")}Обзор</a>'
             f'<a href="/manager/orders/?view=orders"{orders_current}>{icon("orders")}Заказы</a>{catalog}{transfer}{access}</nav>'
             f'<div class="staff-team-slot">{sidebar}</div></aside>'
-            f'<main id="staff-main" class="staff-main" tabindex="-1">{"" if active == "overview" else quick_links()}{content}</main></div>')
+            f'<main id="staff-main" class="staff-main" tabindex="-1">{tools}{content}</main></div>')
