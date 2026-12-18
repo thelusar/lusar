@@ -241,6 +241,38 @@ class AccountTests(unittest.TestCase):
         self.assertTrue(self.client.request('/api/account/me')[1]['loyalty']['firstOrderAvailable'])
         self.assertEqual(self.submit(self.order(mode='first'))[0], 201)
 
+    def test_sale_stacks_with_loyalty_and_rejects_stale_price(self):
+        self.client.login()
+        _, first, _ = self.submit(self.order(quantity=8))
+        order = self.saved(first['number'])
+        order['payment'] = {'method': 'store', 'amount': order['total']}
+        with order_storage.connect(serve.DATABASE, write=True) as db:
+            db.execute("UPDATE orders SET status = 'completed', payload = ? WHERE number = ?", (json.dumps(order), first['number']))
+        product = dict(PRODUCT, price=6000, regularPrice=PRODUCT['price'])
+        with patch.object(Quiet, 'catalog_data', return_value={'products': [product]}):
+            self.assertEqual(self.submit(self.order(mode='loyalty'))[0], 409)
+            status, result, _ = self.submit(self.order(quantity=2, mode='loyalty', displayedPrices={PRODUCT['id']: 6000}))
+            self.assertEqual(status, 201)
+            saved = self.saved(result['number'])
+            self.assertEqual(saved['accountPercent'], 3)
+            self.assertEqual(saved['items'][0]['unitPrice'], 6000)
+            self.assertEqual(saved['total'], 11640)
+
+    def test_sale_validation_and_expiry(self):
+        from catalog_store import sale_price, date
+        today = date(2026, 12, 19)
+        item = dict(price='14000', sale=dict(price=11200, until='2026-12-19'))
+        self.assertEqual(sale_price(item, today), 11200)
+        self.assertIsNone(sale_price(item, date(2026, 12, 20)))
+        item['sale']['until'] = ''
+        self.assertEqual(sale_price(item, today), 11200)
+        for price in (0, -1, 14000, 15000, True, 1.5):
+            item['sale']['price'] = price
+            with self.assertRaises(ValueError):
+                sale_price(item, today)
+        item['sale'] = None
+        self.assertIsNone(sale_price(item, today))
+
     def test_loyalty_uses_settled_orders_and_recalculates_returns(self):
         self.client.login()
         _, result, _ = self.submit(self.order(quantity=8))

@@ -349,6 +349,22 @@ def display_price(item):
     return "Цена по запросу" if item["price"] is None else f'{item["price"]:,} ֏'.replace(",", " ")
 
 
+def sale_badge(item):
+    if 'regularPrice' not in item:
+        return ''
+    percent = (1 - item['price'] / item['regularPrice']) * 100
+    label = (design.t("Акция", "Ակցիա", "Sale") if percent < 0.1 or percent > 99.9
+             else f'−{percent:.1f}%'.replace('.0%', '%'))
+    return f'<span class="sale-badge">{label}</span>'
+
+
+def price_html(item):
+    current = html.escape(display_price(item))
+    if 'regularPrice' not in item:
+        return current
+    return f'<s class="sale-old">{item["regularPrice"]:,} ֏</s> '.replace(',', ' ') + f'<strong class="sale-current">{current}</strong>'
+
+
 def product_grid(items, *, filters=True, sidebar=False, active=""):
     if not items and not sidebar:
         return "<p>В этой категории пока нет опубликованных товаров.</p>"
@@ -376,10 +392,10 @@ def product_grid(items, *, filters=True, sidebar=False, active=""):
                              if a["label"] in {"Цоколь", "Мощность", "Цветовая температура"})
         cards.append(
             f'<li {attrs}><a href="/{product_path(item).strip("/")}">'
-            f'<span class="product-thumb">{photo}</span>'
+            f'<span class="product-thumb">{photo}{sale_badge(item)}</span>'
             f'<span class="tile-name" data-locale-source>{html.escape(item["name"])}</span>'
             + (f'<span class="tile-details">{html.escape(details)}</span>' if sidebar else '') +
-            f'<span class="tile-price">{html.escape(display_price(item))}</span></a>{actions}</li>'
+            f'<span class="tile-price">{price_html(item)}</span></a>{actions}</li>'
         )
     grid = '<ul class="tiles product-tiles">' + "".join(cards) + '</ul>'
     if not filters:
@@ -562,7 +578,7 @@ for item in data["products"]:
             '<script src="/product-gallery.js" defer></script>'
         )
     specs = "".join(f'<dt>{html.escape(a["label"])}</dt><dd>{html.escape(a["value"])} {html.escape(a["unit"])}</dd>' for a in item["attributes"])
-    price = display_price(item)
+    price = price_html(item) + sale_badge(item)
     highlights = [a for a in item["attributes"] if a["label"] in {"Цоколь", "Мощность", "Цветовая температура", "Защита IP", "Диаметр"}][:3]
     highlights_html = '<dl class="product-highlights">' + ''.join(
         f'<div><dt>{html.escape(a["label"])}</dt><dd>{html.escape(a["value"])} {html.escape(a["unit"])}</dd></div>' for a in highlights) + '</dl>' if highlights else ''
@@ -701,7 +717,13 @@ write("search", "Поиск по каталогу", """
 <ul id="search-results" class="page-links search-results"></ul>
 <script src="/search.js" defer></script>
 """ + info_actions((("catalog", "Открыть каталог"),)), draft=True)
-write("offers", "Акции", design.offers(nav_icon), description="Скидка на первый заказ и 10% в день рождения с промокодом Happy. Условия акций LUSAR.")
+offers_content = design.offers(nav_icon)
+sale_items = [item for item in data["products"] if "regularPrice" in item]
+if sale_items:
+    offers_content += ('<section class="sale-collection"><h2>' +
+                       design.t("Товары со скидкой", "Զեղչված ապրանքներ", "On sale") +
+                       '</h2>' + product_grid(sale_items, filters=False) + '</section>')
+write("offers", "Акции", offers_content, description="Скидка на первый заказ и 10% в день рождения с промокодом Happy. Условия акций LUSAR.")
 design.render_privacy(write)
 business_pages.render(write, information_card, info_actions)
 for retired, destination in (("stores/yerevan-arshakunyats", business.CONFIG["storePath"]), ("about/founder", "about")):
@@ -946,7 +968,7 @@ for name in ("lusar-hero.webp", "lusar-scene-day.webp", "lusar-scene-evening.web
     (OUT / "scenes" / name).write_bytes((ROOT / "scenes" / name).read_bytes())
 search_index = [
     {"name": item["name"], "path": "/" + product_path(item).rstrip("/"), "sku": item["sku"],
-     "price": display_price(item), "image": item["images"][0]["url"] if item["images"] else "",
+     "price": display_price(item), "regularPrice": item.get("regularPrice"), "image": item["images"][0]["url"] if item["images"] else "",
      "keywords": " ".join([item["brand"], categories[item["categoryId"]]["name"],
                           brand_registry.get(product_brand_ids.get(item["id"]), {}).get("name", "")] +
                          [f'{a["label"]} {a["value"]} {a["unit"]}' for a in item["attributes"]])}
@@ -972,7 +994,7 @@ search_index += design.search_entries()
 )
 (OUT / "cart.js").write_text(
     "const products = " + json.dumps({
-        item["id"]: {"name": item["name"], "price": item["price"], "path": "/" + product_path(item).rstrip("/"),
+        item["id"]: {"name": item["name"], "price": item["price"], "regularPrice": item.get("regularPrice"), "path": "/" + product_path(item).rstrip("/"),
                      "sku": item["sku"], "attributes": item["attributes"],
                      "image": item["images"][min(1, len(item["images"]) - 1)]["url"] if item["images"] else ""}
         for item in data["products"]

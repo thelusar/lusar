@@ -105,6 +105,7 @@ def edit(db, data, kind, key, method, body):
         else:
             item = dict(categoryId=body['categoryId'], name='', sku='', description='', brand='', price='',
                         unit='шт.', specs={}, extras=[], photoOrder=[], photos=[], notes='')
+        item.pop('sale', None)
         item.update(id=str(uuid.uuid4()),version=0,createdAt=now,status='draft')
         products.insert(0,item)
     elif kind == 'photo' and method == 'DELETE':
@@ -130,6 +131,8 @@ def edit(db, data, kind, key, method, body):
             raise Conflict('Карточку изменил другой сотрудник. Обновите данные.')
         for k in ('categoryId','name','sku','description','brand','price','unit','specs','extras','photoOrder','notes','status'):
             item[k]=body[k]
+        if 'sale' in body:
+            item['sale'] = body['sale']
         allowed = {q['id'] for q in item['photos']}
         item['photoOrder'] = [k for k in item['photoOrder'] if k in allowed]
         if not isinstance(item['specs'],dict) or not isinstance(item['extras'],list):

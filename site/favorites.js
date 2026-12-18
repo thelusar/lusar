@@ -57,7 +57,9 @@ if (favoriteButtons.length || favoriteList) {
         title.href = product.path;
         title.dataset.localeSource = "";
         body.append(title);
-        body.append(element("p", "wishlist-price", product.price === null ? "Цена по запросу" : formatMoney(product.price)));
+        const price = element("p", "wishlist-price");
+        price.append(priceLabel(product));
+        body.append(price);
         const add = element("button", "primary-action", "В корзину");
         add.type = "button";
         add.dataset.add = id;

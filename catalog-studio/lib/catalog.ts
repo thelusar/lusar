@@ -2,7 +2,7 @@ export type Field = { key: string; label: string; type: "text" | "number" | "cho
 export type Category = { id: string; name: string; parentId: string | null; template: string; fields: Field[]; position: number; version: number; updatedAt: string };
 export type Photo = { id: string; filename: string; size: number; url: string };
 export type Extra = { id: string; name: string; value: string; unit: string };
-export type Product = { id: string; name: string; sku: string; categoryId: string; description: string; brand: string; price: string; unit: string; status: "draft" | "ready"; specs: Record<string, string>; extras: Extra[]; photoOrder: string[]; photos: Photo[]; notes: string; version: number; createdAt: string; updatedAt: string };
+export type Product = { id: string; name: string; sku: string; categoryId: string; description: string; brand: string; price: string; sale?: { price:number; until:string } | null; unit: string; status: "draft" | "ready"; specs: Record<string, string>; extras: Extra[]; photoOrder: string[]; photos: Photo[]; notes: string; version: number; createdAt: string; updatedAt: string };
 const number = (key: string, label: string, group: string, unit?: string, hint?: string, max?: number): Field => ({ key, label, type: "number", group, unit, hint, min: 0, max });
 const choice = (key: string, label: string, group: string, options: string[], hint?: string): Field => ({ key, label, type: "choice", group, options, hint });
 const text = (key: string, label: string, group: string, unit?: string, hint?: string): Field => ({ key, label, type: "text", group, unit, hint });

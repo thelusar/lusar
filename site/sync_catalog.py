@@ -56,6 +56,11 @@ def validate(data):
         if "price" not in product:
             raise ValueError("В карточке отсутствует цена.")
         price = product["price"]
+        if "regularPrice" in product:
+            regular = product["regularPrice"]
+            if (type(regular) not in (float, int) or not math.isfinite(regular)
+                    or type(price) is not int or not 0 < price < regular):
+                raise ValueError("Invalid sale price")
         if price is not None and (type(price) not in (int, float) or not math.isfinite(price) or price < 0 or product.get("currency") != "AMD"):
             raise ValueError("Некорректная цена товара.")
         for key, fields in (("images", ("url",)), ("attributes", ("key", "label", "value", "unit"))):

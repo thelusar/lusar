@@ -5,7 +5,7 @@ import os
 import sqlite3
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 from io import BytesIO
 from pathlib import Path
 
@@ -28,7 +28,27 @@ def load(db):
     return json.loads(row[0])
 
 
-def project(data):
+def sale_price(p, today):
+    sale = p.get('sale')
+    if sale is None:
+        return None
+    if not isinstance(sale, dict) or set(sale) != {'price', 'until'}:
+        raise ValueError('Invalid sale')
+    amount, until = sale['price'], sale['until']
+    regular = float(p['price'].replace(',', '.'))
+    if type(amount) is not int or not 0 < amount < regular or not isinstance(until, str):
+        raise ValueError('Invalid sale price')
+    if until:
+        end = date.fromisoformat(until)
+        if end.isoformat() != until:
+            raise ValueError('Invalid sale date')
+        if end < today:
+            return None
+    return amount
+
+
+def project(data, *, today=None):
+    today = today or datetime.now(timezone(timedelta(hours=4))).date()
     categories = {c['id']: c for c in data['categories']}
     used = set()
     groups = []
@@ -45,6 +65,7 @@ def project(data):
         groups.append(dict(id=c['id'], name=c['name'], parentId=c['parentId'], path=' / '.join(names)))
     for p in data['products']:
         c = categories[p['categoryId']]
+        discount = sale_price(p, today)
         if p['status'] == 'draft':
             continue
         if p['status'] != 'ready' or not p['name'].strip() or not p['sku'].strip() or not p['photos']:
@@ -67,6 +88,9 @@ def project(data):
         product.update(price=int(price) if price is not None and price.is_integer() else price,
                        currency='AMD', attributes=attrs, images=[
                            dict(id=q['id'], url=ORIGIN + PUBLIC + q['id'], alt=p['name']) for q in photos])
+        if discount is not None:
+            product['regularPrice'] = product['price']
+            product['price'] = discount
         products.append(product)
         while c:
             used.add(c['id'])

@@ -111,6 +111,13 @@ function element(tag, className, text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
+function priceLabel(product) {
+  if (product.price === null) return element("span", "", "Цена по запросу");
+  const label = element("span", "");
+  if (product.regularPrice) label.append(element("s", "sale-old", formatMoney(product.regularPrice)), " ");
+  label.append(element("span", product.regularPrice ? "sale-current" : "", formatMoney(product.price)));
+  return label;
+}
 const formatMoney = amount => new Intl.NumberFormat("ru-RU").format(amount) + " ֏";
 if (items) renderCart();
 function cartLines() {
@@ -157,7 +164,7 @@ function renderCart() {
     heading.append(title); info.append(heading);
     if (product) {
       const unit = element("p", "cart-unit-price");
-      unit.append(element("span", "", "Цена за штуку"), " · ", element("span", "", product.price === null ? "Цена по запросу" : formatMoney(product.price)));
+      unit.append(element("span", "", "Цена за штуку"), " · ", priceLabel(product));
       info.append(unit);
       controls = element("div", "quantity-stepper");
       controls.setAttribute("role", "group"); controls.setAttribute("aria-label", "Количество"); controls.setAttribute("aria-describedby", titleId);
@@ -248,7 +255,7 @@ if (items) window.lusarCartRefresh = data => {
   if (submitting) return false;
   const current = {};
   for (const product of data.products) {
-    current[product.id] = {name:product.name, price:product.price, sku:product.sku, attributes:product.attributes,
+    current[product.id] = {name:product.name, price:product.price, regularPrice:product.regularPrice, sku:product.sku, attributes:product.attributes,
       path:"/catalog/product/" + encodeURIComponent(product.id),
       image:product.images[Math.min(1, product.images.length - 1)]?.url || ""};
   }

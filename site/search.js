@@ -48,7 +48,13 @@ function renderSearch() {
     label.append(name);
     if (match.price !== undefined) {
       const price = document.createElement("small");
-      price.textContent = match.price;
+      if (match.regularPrice) {
+        const old = document.createElement("s");
+        old.className = "sale-old";
+        old.textContent = match.regularPrice.toLocaleString("ru-RU") + " ֏";
+        price.append(old, " ");
+      }
+      price.append(match.price);
       label.append(price);
     }
     link.append(label);
