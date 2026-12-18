@@ -117,7 +117,7 @@ def render_journal(write):
     write("journal","Статьи",body,description="Практические статьи об освещении: выбор светильников, уютный дом, рабочий свет и детали интерьера.")
     for item in ARTICLES:
         title=text(item["title"])
-        content='<a class="direction-link" href="/journal">'+t("Все статьи","Բոլոր հոդվածները","All articles")+'</a><header class="editorial-heading"><div><span class="eyebrow">'+text(item["place"])+' · '+t("Практика света","Լուսավորության ուղեցույց","Practical lighting")+'</span><h1>'+title+'</h1><p>'+text(item["intro"])+'</p></div></header><figure class="article-cover"><img src="/editorial/'+item["slug"]+'.webp" width="1672" height="941" fetchpriority="high" alt="'+title+'"><figcaption>'+t("Редакционная иллюстрация, созданная ИИ.","Խմբագրական պատկեր՝ ստեղծված ԱԲ-ով։","AI-generated editorial illustration.")+'</figcaption></figure><div class="article-layout"><article class="article-body">'
+        content='<a class="direction-link" href="/journal">'+t("Все статьи","Բոլոր հոդվածները","All articles")+'</a><header class="editorial-heading"><div><span class="eyebrow">'+text(item["place"])+' · '+t("Практика света","Լուսավորության ուղեցույց","Practical lighting")+'</span><h1>'+title+'</h1><p>'+text(item["intro"])+'</p></div></header><figure class="article-cover"><img src="/editorial/'+item["slug"]+'.webp" width="1672" height="941" fetchpriority="high" alt="'+title+'"></figure><div class="article-layout"><article class="article-body">'
         for heading,paragraph in zip(item["headings"],item["body"]):
             content+='<h2>'+text(heading)+'</h2><p>'+text(paragraph)+'</p>'
         content+='<p class="reading-tip">'+text(item["check"])+'</p>'

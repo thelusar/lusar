@@ -1036,3 +1036,49 @@ a[data-signed-in]:not([data-account-tab]) { color: var(--accent); }
   .hero-actions { gap: .7rem 1rem; }
   .room-hint > span:first-child { font-size: 1.1rem; }
 }
+
+/* Shared storefront form controls */
+body:not(.staff-page) { --form-accent: #d1b47f; }
+:root[data-theme="light"] body:not(.staff-page) { --form-accent: #775623; }
+body:not(.staff-page) :is(input,textarea,select) {
+  accent-color: var(--form-accent);
+  caret-color: var(--form-accent);
+}
+body:not(.staff-page) :is(input,textarea,select):focus-visible { outline-color: var(--form-accent); }
+:is(input,textarea,select,option)::selection {
+  background: #e1c594;
+  color: #241c11;
+}
+body:not(.staff-page) select option { color: var(--text); background-color: var(--surface); }
+body:not(.staff-page) select option:enabled:is(:checked,:hover,:focus) {
+  background-color: color-mix(in srgb, var(--form-accent) 18%, var(--surface));
+  color: var(--form-accent);
+}
+@supports (appearance: base-select) and selector(::picker(select)) {
+  body:not(.staff-page) select:not([multiple]):not([size]),
+  body:not(.staff-page) select:not([multiple]):not([size])::picker(select) { appearance: base-select; }
+  body:not(.staff-page) select::picker-icon { color: var(--form-accent); }
+  body:not(.staff-page) select:open::picker-icon { rotate: 180deg; }
+  body:not(.staff-page) select::picker(select) {
+    margin-block: .3rem;
+    padding: .3rem;
+    max-inline-size: calc(100vw - 2rem);
+    max-block-size: min(23rem, 65dvh);
+    overflow-y: auto;
+    scrollbar-color: var(--form-accent) var(--surface);
+    scrollbar-width: thin;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    box-shadow: 0 .6rem 1.7rem #0003;
+  }
+  body:not(.staff-page) select option {
+    padding: .55rem .7rem;
+    border-radius: .35rem;
+    white-space: normal;
+  }
+  body:not(.staff-page) select option::checkmark { color: var(--form-accent); }
+  body:not(.staff-page) select option:disabled { color: var(--muted); }
+  body:not(.staff-page) select option:focus-visible { outline: 1px solid var(--form-accent); outline-offset: -1px; }
+}
