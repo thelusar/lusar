@@ -363,3 +363,50 @@ main>.lead,main.content-page>p,main.content-page>dl{max-width:none}
 .tile-price .sale-old { display:block; }
 .sale-collection { margin-block:2.5rem; }
 .sale-collection h2 { margin-bottom:1.2rem; }
+
+/* Product overview: reserve space for the header, breadcrumbs and gallery controls. */
+main:has(> .product-layout) {
+  padding-top: 1rem;
+  max-width: 88rem;
+}
+.breadcrumbs:has(+ .product-layout) { margin: 0 0 1rem; font-size: .9rem; }
+.product-layout { gap: clamp(1.5rem, 4vw, 4rem); }
+@media (width > 58rem) {
+  .product-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.product-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+}
+.product-gallery .product-photo { grid-column: 1 / -1; cursor: zoom-in; }
+.product-photo img {
+  aspect-ratio: 1.05;
+  max-height: max(14rem, calc(100svh - var(--header-height) - 9rem));
+  object-fit: contain;
+}
+.product-gallery .photo-thumbnails { grid-area: 2 / 1; min-width: 0; }
+.product-gallery .photo-thumbnails:empty { display: none; }
+.product-gallery .photo-thumbnails img { width: 3rem; height: 3rem; border-radius: .3rem; }
+.product-gallery .gallery-navigation:not([hidden]) { grid-area: 2 / 2; padding: 0; gap: .55rem; font-size: .875rem; }
+.product-info { padding: 0; overflow-wrap: anywhere; }
+.product-info > p { margin-block: .55rem; }
+.product-info > .eyebrow { margin-top: 0; }
+.product-info h1 { font-size: clamp(1.5rem, 2.2vw, 2.1rem); margin: .5rem 0 .8rem; text-wrap: balance; }
+.product-info .product-highlights { margin-block: .85rem; padding-block: .7rem; gap: .5rem; font-size: .94rem; }
+.product-highlights dt { margin-bottom: .1rem; }
+.product-info .product-actions, .product-info .product-ai-note { margin-top: .95rem; }
+.product-info .product-secondary-actions { margin-top: .55rem; }
+.product-info .product-ai-note { padding: .8rem 1rem; }
+.product-ai-note p { margin-top: .2rem; font-size: .9rem; }
+@media (max-width: 58rem) {
+  .product-photo img { max-height: 39svh; }
+  .product-layout { gap: 1rem; }
+  .product-info .product-actions { margin-top: .75rem; }
+  .product-info .product-actions button { padding-inline: .65rem; }
+}
+@media (max-width: 32rem) {
+  .product-photo img { max-height: 31svh; }
+  .product-info .product-highlights { margin-block: .6rem; padding-block: .5rem; }
+}
