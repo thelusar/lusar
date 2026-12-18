@@ -433,3 +433,7 @@ body:not(.staff-page) .catalog-tools .catalog-search input:focus { outline: none
 }
 .product-tiles .product-thumb { max-height: 60svh; }
 .article-cover img, .room-card img, .home-ai-photo img { max-height: 72svh; }
+.room-detail-hero img { min-height: min(22rem, 72svh); max-height: 72svh; }
+@media (max-width: 58rem) {
+  .room-detail-hero img { min-height: 0; }
+}
