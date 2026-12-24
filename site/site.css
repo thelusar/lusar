@@ -138,8 +138,8 @@ dialog::backdrop { background: rgb(0 0 0 / 65%); }
 }
 #first-order-promo::backdrop { background: #08070691; backdrop-filter: blur(5px); }
 .promo-light {
-  height: clamp(6rem, 20svh, 11rem);
-  background: #241f1b url('/scenes/lusar-room-ararat-on.webp') 84% 29% / 207% auto no-repeat;
+  aspect-ratio: 450 / 193;
+  background: #241f1b url('/scenes/lusar-room-ararat-on.webp') 74.47% 29.41% / 371.56% auto no-repeat;
 }
 .promo-content { padding: 1.5rem clamp(1rem, 4vw, 2rem) 1.75rem; text-align: center; }
 #promo-heading { margin: 0; font-size: clamp(1.55rem, 4vw, 2rem); line-height: 1.15; text-wrap: balance; }
@@ -155,6 +155,10 @@ dialog::backdrop { background: rgb(0 0 0 / 65%); }
   display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
   background: #100e0bc9; color: #fff; border-radius: 50%; border: 1px solid #ffffff40;
   font: 1.6rem/1 Arial,sans-serif;
+}
+@media (max-width: 27rem) {
+  #first-order-promo form { top: .25rem; right: .25rem; }
+  #first-order-promo button { width: 2rem; height: 2rem; font-size: 1.25rem; }
 }
 #first-order-promo button:hover { border-color: #ebd5ad; }
 @media (prefers-reduced-motion: no-preference) {

@@ -426,7 +426,7 @@ def product_grid(items, *, filters=True, sidebar=False, active=""):
             '<div class="catalog-browser" data-view="grid"><aside class="catalog-sidebar" id="catalog-sidebar" aria-labelledby="catalog-sidebar-title">'
             '<div class="catalog-sidebar-heading"><h2 id="catalog-sidebar-title">Категории и фильтры</h2>'
             '<button type="button" data-close-filters aria-label="Закрыть фильтры">' + nav_icon("close") + '</button></div>'
-            '<div class="catalog-sidebar-scroll">' + category_navigation(active, vertical=True) +
+            + category_navigation(active, vertical=True) +
             '<form id="product-filters" class="catalog-sidebar-filters" role="search" aria-label="Подбор светильников">'
             '<input type="hidden" name="category" value="">'
             '<section class="catalog-filter-group"><h3>Цена, ֏</h3><div class="catalog-price-range">'
@@ -436,7 +436,7 @@ def product_grid(items, *, filters=True, sidebar=False, active=""):
             '<button type="reset" class="catalog-reset">Сбросить фильтры</button>'
             '<button type="button" class="catalog-apply" data-close-filters>Показать товары</button></form>'
             '<div class="catalog-sidebar-help"><span>Нужна помощь с выбором?</span>' + link("rooms", "Подобрать по комнате") +
-            link("ai", "Примерить с Lusar AI") + '</div></div></aside>'
+            link("ai", "Примерить с Lusar AI") + '</div></aside>'
             '<div class="catalog-filter-backdrop" hidden></div><section class="catalog-results" aria-label="Товары">'
             '<div class="catalog-tools"><button type="button" class="catalog-filter-trigger" aria-controls="catalog-sidebar" aria-expanded="false">'
             + nav_icon("filter") + '<span>Фильтры</span><span id="catalog-active-count" hidden></span></button>'

@@ -24,19 +24,14 @@ try{
 let d=await open('/catalog'),w=f.contentWindow,root=d.querySelector('.catalog-browser'),form=d.querySelector('#product-filters');
 require(root&&visible(d).length>3,'Missing catalog or products');
 require(d.querySelector('.catalog-sidebar').getBoundingClientRect().right<d.querySelector('.catalog-results').getBoundingClientRect().left,'Sidebar is not left of results');
-const panel=d.querySelector('.catalog-sidebar'),scrollArea=d.querySelector('.catalog-sidebar-scroll');
+const panel=d.querySelector('.catalog-sidebar');
 for(const height of [830,680]){
- f.height=height;await tick();await tick();
- for(const y of [0,600]){
-  w.scrollTo(0,y);await tick();await waitFor(()=>panel.getBoundingClientRect().bottom<=height-8);
-  const box=panel.getBoundingClientRect();
-  require(box.bottom<=height-8 && box.top>=0,'Panel clipped '+height+'/'+y+' bottom '+box.bottom);
-  scrollArea.scrollTop=scrollArea.scrollHeight;
-  require(scrollArea.scrollTop>0 && d.querySelector('.catalog-sidebar-help').getBoundingClientRect().bottom<=box.bottom,'Last filter unreachable');
-  scrollArea.scrollTop=0;
- }
+ f.height=height;await tick();
+ require(panel.scrollHeight<=panel.clientHeight+1 && w.getComputedStyle(panel).position==='static','Nested sidebar scroll');
+ w.scrollTo(0,600);await waitFor(()=>panel.getBoundingClientRect().top<0);
+ w.scrollTo(0,0);await waitFor(()=>w.scrollY===0);
 }
-w.scrollTo(0,0);f.height=1000;await tick();
+f.height=1000;await tick();
 const categoryRects=[...d.querySelectorAll('.catalog-categories a')].map(e=>e.getBoundingClientRect());
 require(categoryRects.every(r=>Math.abs(r.left-categoryRects[0].left)<1&&Math.abs(r.width-categoryRects[0].width)<1),'Category links are not aligned');
 require(d.querySelector('.catalog-tools').getBoundingClientRect().bottom<d.querySelector('.product-tiles').getBoundingClientRect().top,'Toolbar is not above products');
