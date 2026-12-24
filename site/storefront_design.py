@@ -153,6 +153,9 @@ def offers(icon):
       </div>
       <span id="copy-promo-status" role="status"></span>
       <section class="deal-terms">
+        <div class="deal-lights" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
         <h2>{t("Условия скидок","Զեղչերի պայմանները","Discount terms")}</h2>
         <ul>
           <li>{t("Обе скидки действуют без минимальной суммы заказа.","Երկու զեղչերն էլ գործում են առանց պատվերի նվազագույն գումարի։","Neither discount requires a minimum spend.")}</li>
