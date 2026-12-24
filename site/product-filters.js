@@ -9,6 +9,33 @@
   const trigger = document.querySelector(".catalog-filter-trigger");
   const backdrop = document.querySelector(".catalog-filter-backdrop");
   const mobile = matchMedia("(max-width: 58rem)");
+  // Account for the catalog heading before the sidebar sticks, and for consent.
+  if (sidebar && browser) {
+    const cookies = document.querySelector("#cookie-panel");
+    let pending = false;
+    function fitSidebar() {
+      pending = false;
+      if (mobile.matches) return;
+      const top = parseFloat(getComputedStyle(sidebar).top) || 0;
+      const extra = Math.max(0, browser.getBoundingClientRect().top - top);
+      const reserve = Math.ceil(extra + (cookies?.offsetHeight || 0)) + "px";
+      if (sidebar.style.getPropertyValue("--sidebar-extra") !== reserve)
+        sidebar.style.setProperty("--sidebar-extra", reserve);
+    }
+    function scheduleFit() {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(fitSidebar);
+      }
+    }
+    fitSidebar();
+    window.addEventListener("scroll", scheduleFit, {passive:true});
+    window.addEventListener("resize", scheduleFit);
+    const observer = new ResizeObserver(scheduleFit);
+    if (cookies) observer.observe(cookies);
+    const heading = document.querySelector(".catalog-heading");
+    if (heading) observer.observe(heading);
+  }
   let savedOverflow = "", returnFocus = null;
   const inertStates = new Map();
   function closeFilters() {
