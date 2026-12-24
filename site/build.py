@@ -159,16 +159,11 @@ def header_markup():
 
 
 def footer_markup():
-    ai_links = '<li class="footer-ai">' + link("ai", design.t("Примерка Lusar AI", "Փորձել Lusar AI-ով", "Lusar AI try-on")) + '</li>'
-    if AI_TELEGRAM_USERNAME:
-        bot_label = design.t("Бот в Telegram", "Telegram բոտ", "Telegram bot")
-        ai_links += f'<li><a href="https://t.me/{AI_TELEGRAM_USERNAME}" target="_blank" rel="noopener noreferrer">{bot_label} <span aria-hidden="true">↗</span></a></li>'
     groups = "".join(f'<section class="footer-group"><h2>{title}</h2><ul>' +
                      "".join(f"<li>{link(path, label)}</li>" for path, label in items) +
-                     (ai_links if index == 0 else "") + "</ul></section>"
-                     for index, (title, items) in enumerate(FOOTER_GROUPS))
+                     "</ul></section>" for title, items in FOOTER_GROUPS)
     return ('<footer class="site-footer"><div class="footer-main"><div class="footer-brand">' +
-            '<a class="footer-logo" href="/"><img src="/lusar-lighting.png" alt="LUSAR Lighting" width="606" height="244" loading="lazy"></a>' +
+            '<a class="footer-logo" href="/" aria-label="LUSAR Lighting"></a>' +
             design.footer_intro() + business.socials(design.t) + '</div>' + groups +
             design.footer_stores() + '</div><div class="footer-bottom"><span>© LUSAR</span>' +
             "".join(link(path, label) for path, label in FOOTER_LEGAL) +
