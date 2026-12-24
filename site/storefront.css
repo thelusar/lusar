@@ -71,18 +71,21 @@
 .deals button svg{width:1.1rem;height:1.1rem}
 .deals code{font-size:1.15rem;border-right:1px solid var(--line);padding-right:.85rem;color:var(--text)}
 .deals [role=status]:not(:empty){display:block;margin-top:.75rem;text-align:center;font-size:.9rem;color:var(--metal)}
-.deal-terms{position:relative;border-top:1px solid var(--line);margin-top:1.75rem;padding-top:1.25rem}
-.deals .deal-lights{display:none}
+.deal-terms{position:relative;margin-top:2rem;padding-top:1.4rem}
+.deal-ray{position:absolute;inset:0 1.4rem auto 0;height:1px;background:var(--line);color:var(--metal);pointer-events:none}
+.deal-ray::before{content:"";position:absolute;right:0;width:30%;height:1px;background:linear-gradient(90deg,transparent,currentColor);opacity:.65}
+.deal-ray::after{content:"";position:absolute;right:0;width:20%;height:1px;background:linear-gradient(90deg,transparent,currentColor);opacity:0}
+.deals .deal-ray svg{position:absolute;left:100%;top:50%;translate:0 -50%;width:1.4rem;height:1.4rem;stroke-width:1}
 @media(min-width:60rem){
-  .deal-terms{padding-right:44%}
-  .deals .deal-lights{display:block;position:absolute;top:0;right:0;width:43%;height:auto;max-height:13rem;pointer-events:none;stroke:none;fill:none}
+  .deals .deal-terms ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 2.45rem}
 }
 @media(prefers-reduced-motion:no-preference){
-  .ymny-glow{animation:ymny-light 7s ease-in-out infinite}
-  .ymny-sweep{animation:ymny-trace 7s linear infinite}
+  .deal-ray::after{animation:offer-ray 9s ease-in-out infinite}
+  .deal-ray svg{animation:offer-star 9s ease-in-out infinite}
 }
-@keyframes ymny-light{0%,100%{opacity:.3}50%{opacity:1}}
-@keyframes ymny-trace{to{stroke-dashoffset:-800}}
+@keyframes offer-ray{0%,15%{transform:translateX(-280%);opacity:0}43%,62%{opacity:1}65%,100%{transform:translateX(0)}74%,100%{opacity:0}}
+@keyframes offer-star{0%,56%,86%,100%{filter:none}66%{filter:brightness(1.25) drop-shadow(0 0 4px currentColor)}}
+
 .deal-terms h2{font-size:1.25rem;margin:0 0 .8rem}
 .deal-terms ul{padding-left:1.2rem;display:grid;gap:.4rem;font-size:.95rem}
 @media(max-width:48rem){.deals .offer-grid{grid-template-columns:1fr}}
