@@ -153,9 +153,27 @@ def offers(icon):
       </div>
       <span id="copy-promo-status" role="status"></span>
       <section class="deal-terms">
-        <div class="deal-lights" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i>
-        </div>
+        <svg class="deal-lights" viewBox="0 0 520 180" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="ymny-metal">
+              <stop stop-color="#111214"/><stop offset=".08" stop-color="#474648"/><stop offset=".26" stop-color="#171719"/><stop offset=".45" stop-color="#080809"/><stop offset=".63" stop-color="#353437"/><stop offset=".88" stop-color="#101012"/><stop offset="1" stop-color="#39393a"/>
+            </linearGradient>
+            <radialGradient id="ymny-pool"><stop stop-color="#ffbf69" stop-opacity=".32"/><stop offset="1" stop-color="#ffb24d" stop-opacity="0"/></radialGradient>
+            <path id="ymny-loop" d="M89 100 C90 87 137 94 183 77 S264 78 309 86 S416 69 431 95 C443 117 365 112 322 130 S244 122 196 118 S88 124 89 100Z"/>
+            <filter id="ymny-halo" x="-40%" y="-100%" width="180%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+          </defs>
+          <ellipse cx="260" cy="111" rx="253" ry="69" fill="url(#ymny-pool)"/>
+          <path d="M243 5L112 85 M252 5L225 68 M268 5L306 126 M277 5L399 79" stroke="#928e86" stroke-width=".85"/>
+          <rect x="230" y="0" width="60" height="8" rx="3" fill="url(#ymny-metal)" stroke="#77736d" stroke-width=".6"/>
+          <g fill="none">
+            <use href="#ymny-loop" stroke="#ffb550" stroke-width="16" filter="url(#ymny-halo)" class="ymny-glow"/>
+            <use href="#ymny-loop" stroke="#ffdd99" stroke-width="9"/>
+            <use href="#ymny-loop" stroke="#fff9e6" stroke-width="6"/>
+            <use href="#ymny-loop" class="ymny-sweep" stroke="#fff" stroke-width="8" stroke-dasharray="95 705" stroke-linecap="round"/>
+            <use href="#ymny-loop" y="-7" stroke="#88847c" stroke-width="12"/>
+            <use href="#ymny-loop" y="-7" stroke="url(#ymny-metal)" stroke-width="11"/>
+          </g>
+        </svg>
         <h2>{t("Условия скидок","Զեղչերի պայմանները","Discount terms")}</h2>
         <ul>
           <li>{t("Обе скидки действуют без минимальной суммы заказа.","Երկու զեղչերն էլ գործում են առանց պատվերի նվազագույն գումարի։","Neither discount requires a minimum spend.")}</li>
