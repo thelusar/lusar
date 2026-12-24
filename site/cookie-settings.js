@@ -5,6 +5,7 @@
   const heading = document.querySelector("#cookie-heading");
   const status = document.querySelector("#cookie-status");
   let choice = null;
+  let openedFromSettings = false;
   try {
     const saved = localStorage.getItem(key);
     if (saved === "essential" || saved === "analytics") choice = saved;
@@ -18,6 +19,7 @@
   }
 
   function openPanel(moveFocus) {
+    openedFromSettings = moveFocus;
     status.textContent = choice === "analytics" ? "Сейчас статистика разрешена."
       : choice === "essential" ? "Сейчас выбраны только необходимые настройки." : "";
     panel.hidden = false;
@@ -36,7 +38,7 @@
       }
       publishChoice();
       panel.hidden = true;
-      settings.focus();
+      if (openedFromSettings) settings.focus({preventScroll: true});
     });
   }
   settings.hidden = false;

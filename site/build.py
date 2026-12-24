@@ -270,14 +270,18 @@ def write(path, title, body, draft=False, *, description="", image="", structure
 <main id="main" tabindex="-1" class="{page_class}">{page_heading}{body}</main>
 {footer_markup()}
 <section id="cookie-panel" class="cookie-panel" aria-labelledby="cookie-heading" hidden>
-  <h2 id="cookie-heading" tabindex="-1">Настройки cookie</h2>
-  <p>Браузер хранит настройки сайта и корзину. Сбор статистики можно разрешить или отключить отдельно.</p>
-  <p>{link("legal/cookies", "Подробнее о cookie")}</p>
-  <button type="button" data-cookie-choice="essential">Только необходимые</button>
-  <button type="button" data-cookie-choice="analytics">Разрешить статистику</button>
-  <p id="cookie-status" role="status"></p>
+  <div class="cookie-copy">
+    <h2 id="cookie-heading" tabindex="-1" class="visually-hidden">Настройки cookie</h2>
+    <span>Cookie сохраняют корзину и настройки. Статистика — с вашего согласия.</span>
+    {link("legal/cookies", "Подробнее о cookie")}
+    <p id="cookie-status" role="status"></p>
+  </div>
+  <div class="cookie-actions">
+    <button type="button" data-cookie-choice="essential">Только необходимые</button>
+    <button type="button" data-cookie-choice="analytics">Разрешить статистику</button>
+  </div>
 </section>
-{'<dialog id="first-order-promo" aria-labelledby="promo-heading"><h2 id="promo-heading">10% на первый заказ</h2><p>Зарегистрируйтесь и получите скидку на первую покупку.</p><p>' + link("offers/", "Посмотреть условия") + '</p><form method="dialog"><button>Закрыть</button></form></dialog>' if path.rstrip("/") == "catalog" or path.startswith("catalog/product/") else ""}
+{'<dialog id="first-order-promo" aria-labelledby="promo-heading"><div class="promo-light" aria-hidden="true"></div><div class="promo-content"><h2 id="promo-heading">10% на первый заказ</h2><p>Зарегистрируйтесь и получите скидку на первую покупку.</p><p>' + link("offers/", "Посмотреть условия") + '</p></div><form method="dialog"><button aria-label="Закрыть" autofocus><span aria-hidden="true">×</span></button></form></dialog>' if path.rstrip("/") == "catalog" or path.startswith("catalog/product/") else ""}
 <script src="/analytics.js" defer></script><script src="/cookie-settings.js" defer></script><script src="/catalog-live.js" defer></script></body></html>""".replace('src="/cart.js"', f'src="/cart.js?catalog={CATALOG_REVISION}&amp;orders=3"')
         .replace('src="/search.js"', f'src="/search.js?catalog={CATALOG_REVISION}"')
         .replace('src="/ai-preview.js"', f'src="/ai-preview.js?catalog={CATALOG_REVISION}"')
