@@ -163,7 +163,8 @@ def footer_markup():
                      "".join(f"<li>{link(path, label)}</li>" for path, label in items) +
                      "</ul></section>" for title, items in FOOTER_GROUPS)
     return ('<footer class="site-footer"><div class="footer-main"><div class="footer-brand">' +
-            '<a class="footer-logo" href="/" aria-label="LUSAR Lighting"></a>' +
+            '<a class="footer-logo" href="/" aria-label="LUSAR Lighting">'
+            '<svg viewBox="0 0 606 170" aria-hidden="true"><path fill-rule="evenodd" d="M420 115L461 44.5H470L511 115H501L491 98H440L430 115ZM444 91H487L465.5 54Z"/></svg></a>' +
             design.footer_intro() + business.socials(design.t) + '</div>' + groups +
             design.footer_stores() + '</div><div class="footer-bottom"><span>© LUSAR</span>' +
             "".join(link(path, label) for path, label in FOOTER_LEGAL) +
