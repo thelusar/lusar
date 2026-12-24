@@ -164,7 +164,7 @@ def footer_markup():
                      "</ul></section>" for title, items in FOOTER_GROUPS)
     return ('<footer class="site-footer"><div class="footer-main"><div class="footer-brand">' +
             wordmark() + design.footer_intro() + business.socials(design.t) + '</div>' + groups +
-            '</div>' + design.footer_stores() + '<div class="footer-bottom"><span>© LUSAR</span>' +
+            design.footer_stores() + '</div><div class="footer-bottom"><span>© LUSAR</span>' +
             "".join(link(path, label) for path, label in FOOTER_LEGAL) +
             '<button type="button" id="cookie-settings" hidden>Настройки cookie</button>'
             '<a class="developer-credit" href="https://sovazone.com/" lang="en" data-locale-source>'

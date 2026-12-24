@@ -18,12 +18,19 @@ def text(value):
     return t(*value)
 
 def footer_intro():
-    return '<p>'+t("Люсар — свет для дома, встреч и повседневных открытий. От выразительного подвеса до тихого света у кровати: выбирайте свой характер освещения.",
-      "Լյուսար՝ լույս տան, հանդիպումների և առօրյա բացահայտումների համար։ Արտահայտիչ կախովի լուսատուից մինչև մահճակալի մեղմ լույս․ ընտրեք ձեր լուսավորությունը։",
-      "Lusar is light for home, gathering and everyday discovery. From a statement pendant to a quiet bedside glow: find your own way to light a room.")+'</p>'
+    email = business.CONFIG['email']
+    return business.phone() + f'<a href="mailto:{email}">{email}</a>'
+
 
 def footer_stores():
-    return ('<section class="footer-stores" aria-label="' + t("Наш магазин", "Մեր խանութը", "Our store") + '"><div class="stores-invitation"><span class="eyebrow">' + t("Будем рады встрече", "Սպասում ենք ձեզ", "Come and see us") + '</span><h2>' + t("Увидеть свет вживую", "Տեսեք լույսը իրականում", "Experience the light") + '</h2><p>' + t("Ереван · ежедневно 09:30–19:00", "Երևան · ամեն օր 09:30–19:00", "Yerevan · daily 09:30–19:00") + '</p>' + business.phone() + '<p><a href="mailto:' + business.CONFIG['email'] + '">' + business.CONFIG['email'] + '</a></p></div><a class="store-location" href="/' + business.CONFIG['storePath'] + '"><div><strong>' + t(*business.CONFIG['address']) + '</strong></div><span class="location-dot" aria-hidden="true"></span></a></section>')
+    return f"""
+    <section class="footer-visit">
+      <h2>{t("Магазин в Ереване","Խանութ Երևանում","Yerevan store")}</h2>
+      <address>{t(*business.CONFIG['address'])}</address>
+      <p>{t("Ежедневно 09:30–19:00","Ամեն օր 09:30–19:00","Daily 09:30–19:00")}</p>
+      <a href="/{business.CONFIG['storePath']}">{t("Как добраться","Ինչպես հասնել","Directions")} <span aria-hidden="true">↗</span></a>
+    </section>"""
+
 
 
 def home_service(icon):
