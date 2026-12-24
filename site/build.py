@@ -159,11 +159,17 @@ def header_markup():
 
 
 def footer_markup():
+    ai_links = '<li class="footer-ai">' + link("ai", design.t("Примерка Lusar AI", "Փորձել Lusar AI-ով", "Lusar AI try-on")) + '</li>'
+    if AI_TELEGRAM_USERNAME:
+        bot_label = design.t("Бот в Telegram", "Telegram բոտ", "Telegram bot")
+        ai_links += f'<li><a href="https://t.me/{AI_TELEGRAM_USERNAME}" target="_blank" rel="noopener noreferrer">{bot_label} <span aria-hidden="true">↗</span></a></li>'
     groups = "".join(f'<section class="footer-group"><h2>{title}</h2><ul>' +
                      "".join(f"<li>{link(path, label)}</li>" for path, label in items) +
-                     "</ul></section>" for title, items in FOOTER_GROUPS)
+                     (ai_links if index == 0 else "") + "</ul></section>"
+                     for index, (title, items) in enumerate(FOOTER_GROUPS))
     return ('<footer class="site-footer"><div class="footer-main"><div class="footer-brand">' +
-            wordmark() + design.footer_intro() + business.socials(design.t) + '</div>' + groups +
+            '<a class="footer-logo" href="/"><img src="/lusar-lighting.png" alt="LUSAR Lighting" width="606" height="244" loading="lazy"></a>' +
+            design.footer_intro() + business.socials(design.t) + '</div>' + groups +
             design.footer_stores() + '</div><div class="footer-bottom"><span>© LUSAR</span>' +
             "".join(link(path, label) for path, label in FOOTER_LEGAL) +
             '<button type="button" id="cookie-settings" hidden>Настройки cookie</button>'
@@ -954,6 +960,7 @@ for asset in (ROOT / "editorial").glob("*.webp"):
 (OUT / "account-session.js").write_bytes((ROOT / "account-session.js").read_bytes())
 (OUT / "account-page.js").write_bytes((ROOT / "account-page.js").read_bytes())
 (OUT / "account-nav.js").write_bytes((ROOT / "account-nav.js").read_bytes())
+(OUT / "lusar-lighting.png").write_bytes((ROOT / "lusar-lighting.png").read_bytes())
 (OUT / "favicon.svg").write_bytes((ROOT / "favicon.svg").read_bytes())
 (OUT / "order-status.js").write_bytes((ROOT / "order-status.js").read_bytes())
 (OUT / "receipt.js").write_bytes((ROOT / "receipt.js").read_bytes())
