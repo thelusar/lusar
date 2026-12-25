@@ -170,7 +170,7 @@ def footer_markup():
             "".join(link(path, label) for path, label in FOOTER_LEGAL) +
             '<button type="button" id="cookie-settings" hidden>Настройки cookie</button>'
             '<a class="developer-credit" href="https://sovazone.com/" lang="en" data-locale-source>'
-            '<span>Design &amp; Development</span><strong>SovaZone</strong></a></div></footer>')
+            '<span>Design &amp; Development</span> <small>by</small> <strong>SovaZone</strong></a></div></footer>')
 
 
 import guides
