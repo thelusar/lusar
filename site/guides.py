@@ -107,13 +107,6 @@ def render(path, body, items, url):
         return tools(path,body)+'<div class="guide-results">'+''.join(links)+'</div>'
     if path == 'selection':
         return selection(items,url)+body
-    if path == 'rooms':
-        image = '<div class="guide-scene"><img src="/editorial/studio-1.jpg" alt="">'
-        for kind,label in [('pendants','Похожие подвесы|Նման կախովի լուսատուներ|Similar pendants')]:
-            item = next((p for p in items if p['categoryId']==kind and 'цилиндр' in p['name'].lower()),None) or next((p for p in items if p['categoryId']==kind),None)
-            if item:
-                image += f'<a href="/{url(item)}">{tr(label)}</a>'
-        return body + image+'</div>'
     if path=='faq':
         filters = ''.join(f'<button type="button" aria-pressed="{str(i==0).lower()}">{tr(s)}</button>' for i,s in enumerate(['Все|Բոլորը|All','Заказ|Պատվեր|Order','Оплата|Վճարում|Payment','Наличие|Առկայություն|Stock','Скидки|Զեղչեր|Discounts']))
         return body.replace('<div class="faq-list">','<div class="faq-list"><div id="guide-search"><label>'+tr('Поиск по вопросам|Որոնել հարցերում|Search questions')+'<input type="search"></label><div class="guide-links">'+filters+'</div><p hidden>'+tr('Ничего не нашли. Попробуйте другое слово.|Փորձեք մեկ այլ բառ։|No results. Try another word.')+'</p></div>')
