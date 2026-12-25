@@ -9,6 +9,12 @@
     body: JSON.stringify({ number: credentials.number, key: credentials.key })
   }).then(async response => {
     const result = await response.json();
+    const steps = document.querySelector(".guide-steps");
+    const current = ["Новая заявка", "В процессе", "Выполнено"].indexOf(result.status);
+    if (steps) {
+      steps.hidden = !response.ok || current < 0;
+      steps.children[current]?.setAttribute("aria-current", "step");
+    }
     status.textContent = response.ok ? `Заявка №${result.number}: ${result.status}.` : result.error;
   }).catch(() => {
     status.textContent = "Не удалось проверить статус. Попробуйте обновить страницу.";

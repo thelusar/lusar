@@ -173,7 +173,16 @@ def footer_markup():
             '<span>Design &amp; Development</span><strong>SovaZone</strong></a></div></footer>')
 
 
+import guides
+
+
 def write(path, title, body, draft=False, *, description="", image="", structured_data=None):
+    enhanced = path in guides.PAGES or path.startswith("rooms/")
+    if enhanced:
+        body = guides.render(path, body, data["products"], product_path)
+    if path == "projects":
+        draft = False
+        title = "Проекты освещения"
     target = OUT / path / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
     robots = '<meta name="robots" content="noindex">' if draft else ""
@@ -263,6 +272,8 @@ def write(path, title, body, draft=False, *, description="", image="", structure
         page_heading = f'<header class="page-heading"><h1>{html.escape(title)}</h1></header>'
     else:
         page_heading = ""
+    if enhanced:
+        scripts += '<link rel="stylesheet" href="/guides.css"><script src="/guides.js" defer></script>'
     target.write_text(f"""<!doctype html>
 <html lang="ru" data-catalog-revision="{CATALOG_REVISION}"{analytics}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 {robots}{canonical}{metadata}<title>{html.escape(title)} — LUSAR</title>
@@ -307,7 +318,7 @@ EXTRA = [
     ("account/sign-in", "Вход"), ("account/register", "Регистрация"),
     ("account/recovery", "Восстановление доступа"), ("order-status", "Статус заявки"),
     ("stores", "Магазин"),
-    ("projects", "Реализованные проекты"), ("professionals", "Дизайнерам и бизнесу"),
+    ("projects", "Проекты освещения"), ("professionals", "Дизайнерам и бизнесу"),
     ("professionals/request", "Запрос на закупку"), ("services", "Услуги LUSAR"),
     ("journal/guides", "Как выбрать свет"), ("compare", "Сравнение"),
     ("search", "Поиск"), ("selection", "Подборка"),
@@ -946,7 +957,9 @@ for photo_url, surface in photo_surfaces.items():
     photo_rules.append(selector + '{background:' + surface + '!important}')
 with (OUT / "storefront.css").open("a", encoding="utf-8") as css:
     css.write("\n" + "\n".join(photo_rules))
-for asset in [*(ROOT / "editorial").glob("*.webp"), *(ROOT / "editorial").glob("contact-*.jpg")]:
+for name in ("guides.css","guides.js"):
+    (OUT / name).write_bytes((ROOT / name).read_bytes())
+for asset in [*(ROOT / "editorial").glob("*.webp"), *(ROOT / "editorial").glob("*.jpg")]:
     (OUT / "editorial" / asset.name).write_bytes(asset.read_bytes())
 (OUT / "cookie-settings.js").write_bytes((ROOT / "cookie-settings.js").read_bytes())
 (OUT / "analytics.js").write_bytes((ROOT / "analytics.js").read_bytes())
