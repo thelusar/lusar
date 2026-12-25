@@ -199,7 +199,6 @@
     preview.hidden = false;
     empty.hidden = true;
     status.textContent = "Отправляем фото на обработку…";
-    resultStatus.textContent = "Готовим визуализацию. Это может занять несколько минут.";
     if (matchMedia("(max-width: 58rem)").matches) {
       document.querySelector(".ai-stage").scrollIntoView({
         behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",

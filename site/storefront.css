@@ -683,3 +683,18 @@ main.content-page:has(> :is(.company-about,.company-contact)){max-width:none}
   .company-about>.info-feature{padding:0 1.25rem 1.25rem}
   .company-about>.info-feature:before{position:static;align-self:stretch;margin:0 -1.25rem 1.25rem;height:clamp(9rem,31vw,14rem);mask-image:none}
 }
+
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  @media (forced-colors:none) {
+    .site-footer .developer-credit span {
+      background-image:linear-gradient(108deg,#ffcd71,#ff9465 25%,#ff7199 52%,#e184f4 76%,#ab9aff);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      font-weight:500;
+    }
+    :root[data-theme="light"] .site-footer .developer-credit span {
+      background-image:linear-gradient(108deg,#974700,#b7341b 25%,#bb125f 52%,#9424aa 76%,#573bb6);
+    }
+  }
+}

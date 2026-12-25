@@ -90,6 +90,7 @@ frame.onload = async () => {
     require(page.querySelector(".ai-privacy-note a[href='/legal/ai']") && !page.querySelector("#ai-consent"), "Concise processing notice missing");
     page.querySelector("#ai-form").requestSubmit();
     require(!page.querySelector("#ai-progress").hidden && input.disabled, "Loading state failed");
+    require(!page.querySelector("#ai-result-status").textContent.trim(), "Duplicate progress message");
     wishes.value = "Changed while processing";
     page.querySelector("#ai-form").requestSubmit();
     await waitFor(() => !page.querySelector("#ai-visualization").hidden);
