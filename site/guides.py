@@ -114,7 +114,11 @@ def render(path, body, items, url):
         start = body.index('<div id="ai-empty"')
         end = body.index('<img id="ai-photo-preview"',start)
         examples = ''.join(f'<button type="button" data-example="{i}" aria-pressed="false"><img alt="" src="/editorial/studio-{i}.jpg">{tr(name)}</button>' for i,name in enumerate([names[0],names[2],names[1]]))
-        return (body[:start] + '<div id="ai-empty" class="ai-empty"><div class="guide-demo"><div></div><label>'+tr('Пример · До и после|Օրինակ · Առաջ և հետո|Example · Before and after')+'<input type="range" min="0" max="100" value="50"></label></div></div>'+body[end:]).replace('<p id="ai-photo-status"', '<div id="guide-samples">'+tr('Или выберите пример|Կամ ընտրեք օրինակ|Or try a sample')+'<div class="guide-links">'+examples+'</div></div><button type="button" id="ai-clear" hidden>'+tr('Убрать фото|Հեռացնել նկարը|Remove photo')+'</button><p id="ai-photo-status"')
+        controls = body[body.index('<span class="comparison-line"'):body.index('</div>', body.index('<span class="comparison-line"'))]
+        demo = '<div id="ai-empty" class="ai-empty"><div class="guide-demo ai-comparison">' + controls.replace('id="ai-compare"', 'id="ai-demo-slider"') + '</div></div>'
+        hint = tr('Двигайте разделитель на фото|Տեղաշարժեք բաժանարարը նկարի վրա|Drag the divider on the photo')
+        body = (body[:start] + demo + body[end:]).replace('</h2></div>\n    <div class="ai-preview-shell">', f'</h2><span>{hint}</span></div>\n    <div class="ai-preview-shell">')
+        return body.replace('<p id="ai-photo-status" role="status"></p>', '<div id="guide-samples">'+tr('Или выберите пример|Կամ ընտրեք օրինակ|Or try a sample')+'<div class="guide-links">'+examples+'</div></div><div class="ai-file-row"><p id="ai-photo-status" role="status"></p><button type="button" id="ai-clear" hidden>'+tr('Убрать фото|Հեռացնել նկարը|Remove photo')+'</button></div>')
     if path=='order-status':
         return body.replace('<div class="receipt-links">', steps(['Новая заявка|Նոր հայտ|New request','В процессе|Ընթացքում|In progress','Выполнено|Կատարված|Completed'])+'<div class="receipt-links">')
     return tools(path, body)

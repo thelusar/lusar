@@ -113,6 +113,7 @@
       if (objectUrl !== next) return;
       preview.src = next;
       readyFile = file;
+      visualization.style.setProperty("--room-ratio", image.naturalWidth / image.naturalHeight);
       clear.hidden = false;
       updateSubmit();
       preview.hidden = false;
@@ -169,9 +170,17 @@
       button.setAttribute("aria-pressed", String(parts.includes(button.dataset.insertedWish || button.textContent.trim())));
     }
   });
-  comparison.addEventListener("input", () => {
-    visualization.style.setProperty("--compare", comparison.value + "%");
-  });
+  for (const slider of document.querySelectorAll(".ai-comparison input")) {
+    const frame = slider.closest(".ai-comparison");
+    const sync = () => {
+      frame.style.setProperty("--compare", slider.value + "%");
+      slider.setAttribute("aria-valuetext", frame.querySelector(".comparison-before").textContent +
+        " " + slider.value + "% · " + frame.querySelector(".comparison-after").textContent +
+        " " + (100 - slider.value) + "%");
+    };
+    slider.addEventListener("input", sync);
+    sync();
+  }
 
   document.querySelector("#ai-form").addEventListener("submit", async event => {
     event.preventDefault();
@@ -217,7 +226,7 @@
         before.src = objectUrl;
         render.src = data.image;
         comparison.value = "50";
-        visualization.style.setProperty("--compare", "50%");
+        comparison.dispatchEvent(new Event("input"));
         preview.hidden = true;
         empty.hidden = true;
         visualization.hidden = false;

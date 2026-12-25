@@ -66,8 +66,4 @@
       card.replaceWith(details);
     });
   }
-  const demo = find('.guide-demo');
-  if (demo) {
-    demo.oninput = e=>demo.style.setProperty('--cut',e.target.value+'%');
-  }
 })();
