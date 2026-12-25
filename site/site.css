@@ -926,22 +926,36 @@ body:has(#shopping-loading:not([hidden])) .site-footer { visibility: hidden; }
 .account-loading { color: var(--muted); margin: 0; }
 .account-panel { min-width: 0; }
 .account-intro h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.5rem); }
-.account-guest:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 2.5vw, 2rem); align-items: stretch; max-width: 72rem; }
-.account-guest > div > :is(h1,h2) { margin: .45rem 0 .75rem; font-family: Georgia, serif; font-size: clamp(1.5rem, 2.5vw, 2rem); }
+.account-guest:not([hidden]) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(1rem, 2.5vw, 2rem); align-items: stretch; width: 100%; }
+.account-guest > div > :is(h1,h2) { margin: 0 0 .75rem; line-height: 1.2; font-family: Georgia, serif; font-size: clamp(1.5rem, 2.5vw, 2rem); }
 .account-guest > div > p, .account-guest li { color: var(--muted); }
-.account-guest ul { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .3rem; }
-.account-guest li { display: flex; gap: .75rem; align-items: center; padding-block: .5rem; }
+.account-guest ul { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; flex:1;grid-template-rows:repeat(3,1fr); }
+.account-guest li { display: flex; gap: .75rem; align-items: center; padding-block: .8rem;border-top:1px solid var(--customer-line); }
 .account-guest li svg { flex: none; color: var(--customer-gold); }
 .account-guest-intro, .account-login-card { padding: clamp(1.25rem, 3vw, 2.35rem); background: var(--customer-panel); border: 1px solid var(--customer-line); border-radius: var(--customer-radius); }
-.account-guest-intro { border-radius: .6rem 3rem .6rem .6rem; background: radial-gradient(ellipse at 100% 0, var(--customer-gold-soft), transparent 52%), var(--customer-panel); }
+.account-guest-intro { display:flex;flex-direction:column; background: radial-gradient(ellipse at 100% 0, var(--customer-gold-soft), transparent 52%), var(--customer-panel); }
 .account-emblem { display: inline-grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: .8rem; color: var(--customer-gold); background: var(--customer-gold-soft); }
-.account-login-card > h2:first-child { margin-top: 0; }
-#account-auth-note:empty { display: none; }
-.account-login-card .button-link { display: flex; gap: .8rem; align-items: center; justify-content: center; width: 100%; margin-bottom: .7rem; background: var(--customer-gold); color: var(--background); border-radius: .6rem; }
-.account-login-card .account-google { color: var(--text); background: none; border-color: var(--line); }
-.account-login-card .account-google:hover { background: var(--customer-hover); }
-.account-login-card a[aria-disabled="true"] { opacity: .5; cursor: default; }
-.account-login-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-block: 1.25rem; }
+.account-login-card > p { margin: 0 0 1.25rem; }
+.account-login-card .button-link {
+  display:flex; gap:.7rem; align-items:center; justify-content:center; text-align:center;
+  width:100%; min-height:3.1rem; padding:.7rem 1rem; margin:0; line-height:1.35;
+  background:var(--customer-gold); color:var(--background); border:1px solid transparent; border-radius:.65rem;
+}
+.account-login-card .account-google {
+  background:#fff; color:#1f1f1f; border-color:#747775; font-family:Roboto,Arial,sans-serif;
+  font-weight:500; margin-bottom:.75rem;
+}
+.account-google svg { flex:none; width:20px; height:20px; stroke:none; }
+.account-login-card .account-google:hover { background:#f2f5fa; }
+.account-login-card .button-link:not(.account-google):hover { filter:brightness(1.08); }
+.account-login-card a[aria-disabled="true"] { opacity:.5; cursor:default; }
+.account-login-links { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.7rem; margin-block:1.1rem; }
+.account-login-card > a:last-child { display:block; border-top:1px solid var(--customer-line); padding-top:1rem; text-align:center; }
+@media(max-width:48rem){
+  .account-guest:not([hidden]){grid-template-columns:1fr}
+  .account-login-card{grid-row:1}
+  .account-login-links{justify-content:center;column-gap:1.5rem}
+}
 .account-login-links a { color: var(--muted); }
 .account-layout:not([hidden]), .shopping-workspace:has(> .account-nav:not([hidden])) { display: grid; grid-template-columns: clamp(13.5rem, 19vw, 17rem) minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 2.3rem); align-items: start; }
 .shopping-content { min-width: 0; container-type: inline-size; }
