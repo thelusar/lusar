@@ -946,7 +946,7 @@ for photo_url, surface in photo_surfaces.items():
     photo_rules.append(selector + '{background:' + surface + '!important}')
 with (OUT / "storefront.css").open("a", encoding="utf-8") as css:
     css.write("\n" + "\n".join(photo_rules))
-for asset in (ROOT / "editorial").glob("*.webp"):
+for asset in [*(ROOT / "editorial").glob("*.webp"), *(ROOT / "editorial").glob("contact-*.jpg")]:
     (OUT / "editorial" / asset.name).write_bytes(asset.read_bytes())
 (OUT / "cookie-settings.js").write_bytes((ROOT / "cookie-settings.js").read_bytes())
 (OUT / "analytics.js").write_bytes((ROOT / "analytics.js").read_bytes())

@@ -26,7 +26,7 @@ def footer_stores():
     return f"""
     <section class="footer-visit">
       <h2>{t("Магазин в Ереване","Խանութ Երևանում","Yerevan store")}</h2>
-      <address>{t(*business.CONFIG['address'])}</address>
+      {business.store_address(t)}
       <p>{t("Ежедневно 09:30–19:00","Ամեն օր 09:30–19:00","Daily 09:30–19:00")}</p>
       <a href="/{business.CONFIG['storePath']}">{t("Как добраться","Ինչպես հասնել","Directions")} <span aria-hidden="true">↗</span></a>
     </section>"""

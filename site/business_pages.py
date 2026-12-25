@@ -35,12 +35,24 @@ def render(write, card, actions):
             actions((("contacts", "Контакты"), ("catalog", "Каталог"))), description=t(*description))
 
     contact = b.contact(t)
-    address = '<address>' + t(*b.CONFIG['address']) + '</address>'
+    address = b.store_address(t)
     store = card('pin', t('Магазин LUSAR', 'LUSAR խանութը', 'LUSAR store'), address + b.maps(t))
     details = contact + b.socials(t)
-    visit = card('pin', t('Магазин LUSAR'), address + actions(((b.CONFIG['storePath'], t("Как добраться", "Ինչպես հասնել", "Directions")),)) + b.maps(t))
+    def contact_panel(image, heading, body):
+        return (f'<section><img src="/editorial/contact-{image}.jpg" width="2172" height="724" alt="">'
+                f'<div class="contact-copy"><h2>{heading}</h2>{body}</div></section>')
+
+    reach = contact_panel('desk', t('Позвоните или напишите', 'Զանգահարեք կամ գրեք', 'Call or message us'),
+        p('Поможем выбрать светильник и уточним, есть ли он в наличии.',
+          'Կօգնենք ընտրել լուսատուն և կստուգենք դրա առկայությունը։',
+          'We can help you choose a light and check availability.') + b.contact(t, messaging=True) + b.socials(t))
+    hours = t('Ежедневно', 'Ամեն օր', 'Daily')
+    directions = t('Как добраться', 'Ինչպես հասնել', 'Directions')
+    visit = contact_panel('pendants', t('Магазин в Ереване', 'Խանութ Երևանում', 'Yerevan store'),
+        f'<p class="contact-hours"><span>{hours} · {b.CONFIG["hours"]}</span>'
+        f'<a href="/{b.CONFIG["storePath"]}">{directions} <span aria-hidden="true">→</span></a></p>' + address + b.maps(t))
     write('contacts', t('Контакты LUSAR', 'LUSAR-ի կոնտակտները', 'Contact LUSAR'),
-          '<div class="info-cards info-cards-pair company-contact">' + card('phone', t('На связи', 'Կապ մեզ հետ', 'Get in touch'), b.contact(t, messaging=True) + b.socials(t), featured=True) + visit + '</div>',
+          '<div class="info-cards info-cards-pair company-contact">' + reach + visit + '</div>',
           description=t('Контакты LUSAR: +374 (98) 30-09-90, Ереван Маркет, С. Зоравар 11/1, D50. Ежедневно 09:30–19:00.',
                         'LUSAR․ +374 (98) 30-09-90, Ս. Զորավար 11/1, Երևան Տոնավաճառ, D50։ Ամեն օր՝ 09:30–19:00։',
                         'Contact LUSAR: +374 (98) 30-09-90, Yerevan Market, 11/1 S. Zoravar, D50. Daily 09:30–19:00.'))
