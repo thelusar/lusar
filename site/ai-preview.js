@@ -248,18 +248,20 @@
           photo.loading = "lazy";
           link.append(photo);
         }
+        const copy = document.createElement("div");
         const title = document.createElement("span");
         title.textContent = item.name;
-        link.append(title);
         if (item.inMockup) {
           const badge = document.createElement("span");
           badge.className = "result-badge";
           badge.textContent = "В примерке";
-          row.append(badge);
+          copy.append(badge);
         }
         const reason = document.createElement("p");
         reason.textContent = item.reason;
-        row.append(link, reason);
+        copy.append(title, reason);
+        link.append(copy);
+        row.append(link);
         results.append(row);
       }
       results.hidden = !results.childElementCount;

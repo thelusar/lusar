@@ -39,7 +39,23 @@
 .guide-results {grid-template-columns:repeat(4,minmax(0,1fr))}
 .guide-results img {object-fit:contain;background:white;aspect-ratio:1.45}
 #ai-empty:after {display:none}
+.ai-page {
+  min-height:calc(100dvh - var(--header-height));
+  display:grid;grid-template-columns:minmax(0,1fr);
+  padding-bottom:clamp(1rem,3vh,2rem);
+}
 .ai-page .ai-workspace {align-items:start}
+.ai-result-products li {padding:0;border-radius:.85rem;overflow:hidden}
+.ai-result-products li:hover {border-color:var(--metal)}
+.ai-result-products a {margin:0;padding:clamp(.75rem,1.2vw,1rem);gap:1rem}
+.ai-result-products img {width:clamp(4rem,6vw,6.5rem);height:auto;aspect-ratio:1;object-fit:contain;background:white;border-radius:.55rem}
+.ai-result-products a>div {min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.ai-result-products .result-badge {display:block;margin-bottom:.2rem;font-size:.82rem;color:var(--metal)}
+.ai-result-products p {margin:.28rem 0 0;color:var(--muted);font-size:.92rem;line-height:1.45}
+@media(max-width:36rem){
+ .ai-result-products a {align-items:flex-start;gap:.7rem;padding:.7rem}
+ .ai-result-products img {width:3.5rem}
+}
 .ai-page .ai-workspace:has(#ai-visualization[hidden]) {min-height:0}
 .ai-page .ai-preview-shell {flex:none;background:transparent}
 .ai-page .ai-empty {position:relative;height:auto;min-height:0}
