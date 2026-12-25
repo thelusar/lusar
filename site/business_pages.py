@@ -22,6 +22,13 @@ def render(write, card, actions):
         return '<p>' + t(ru, hy, en) + '</p>'
 
     def page(path, title, sections, description):
+        if path == 'about':
+            icon, heading, body = sections[0]
+            hero = card(icon, t(*heading), body + actions((("catalog", "Каталог"), ("contacts", "Контакты"))), featured=True)
+            cards = ''.join(card(key, t(*name), copy + (actions((("rooms", "По комнатам"),)) if key == "lamp" else ""))
+                            for key, name, copy in sections[1:])
+            write(path, t(*title), '<div class="info-cards company-about">' + hero + cards + '</div>', description=t(*description))
+            return
         write(path, t(*title), ('<div class="info-cards info-cards-pair">' if len(sections) == 2 else '<div class="info-cards">') + ''.join(
             card(icon, t(*heading), body, featured=i == 0)
             for i, (icon, heading, body) in enumerate(sections)) + '</div>' +
@@ -31,8 +38,9 @@ def render(write, card, actions):
     address = '<address>' + t(*b.CONFIG['address']) + '</address>'
     store = card('pin', t('Магазин LUSAR', 'LUSAR խանութը', 'LUSAR store'), address + b.maps(t))
     details = contact + b.socials(t)
+    visit = card('pin', t('Магазин LUSAR'), address + actions(((b.CONFIG['storePath'], t("Как добраться", "Ինչպես հասնել", "Directions")),)) + b.maps(t))
     write('contacts', t('Контакты LUSAR', 'LUSAR-ի կոնտակտները', 'Contact LUSAR'),
-          '<div class="info-cards info-cards-pair">' + card('phone', t('На связи', 'Կապ մեզ հետ', 'Get in touch'), details, featured=True) + store + '</div>',
+          '<div class="info-cards info-cards-pair company-contact">' + card('phone', t('На связи', 'Կապ մեզ հետ', 'Get in touch'), b.contact(t, messaging=True) + b.socials(t), featured=True) + visit + '</div>',
           description=t('Контакты LUSAR: +374 (98) 30-09-90, Ереван Маркет, С. Зоравар 11/1, D50. Ежедневно 09:30–19:00.',
                         'LUSAR․ +374 (98) 30-09-90, Ս. Զորավար 11/1, Երևան Տոնավաճառ, D50։ Ամեն օր՝ 09:30–19:00։',
                         'Contact LUSAR: +374 (98) 30-09-90, Yerevan Market, 11/1 S. Zoravar, D50. Daily 09:30–19:00.'))

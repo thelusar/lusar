@@ -11,13 +11,14 @@ def phone():
     return f'<a class="contact-phone" href="tel:{CONFIG["phone"]}">{CONFIG["phoneDisplay"]}</a>'
 
 
-def contact(t):
+def contact(t, *, messaging=False):
     number = CONFIG['phone']
     email = CONFIG['email']
+    viber = f'<a href="viber://chat?number=%2B{number[1:]}">Viber</a>' if messaging else '<span>Viber</span>'
     return (phone() + f'<p><a href="mailto:{email}">{email}</a></p>' +
             '<p>' + t('Ежедневно', 'Ամեն օր', 'Daily') + ' · ' + CONFIG['hours'] + '</p>' +
             f'<div class="map-links"><a href="https://wa.me/{number[1:]}">WhatsApp</a>' +
-            f'<a href="https://t.me/{number}">Telegram</a><span>Viber</span></div>')
+            f'<a href="https://t.me/{number}">Telegram</a>{viber}</div>')
 
 
 def seller(t):
