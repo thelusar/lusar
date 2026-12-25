@@ -11,6 +11,7 @@
     mode.textContent = "Примерка выбранного светильника в вашей комнате.";
     submit.textContent = "Примерить светильник";
   } else if (selected) {
+    mode.classList.add("ai-model-warning");
     mode.textContent = "Эта модель сейчас недоступна. Вернитесь в каталог или начните подбор по комнате.";
   }
 
@@ -33,6 +34,40 @@
   const unavailableMessage = "Lusar AI временно недоступен. Попробуйте позже.";
   let available = false;
   let objectUrl;
+  let readyFile = null;
+  const samples = document.querySelector("#guide-samples");
+  const clear = document.querySelector("#ai-clear");
+  function updateSubmit() {
+    submit.disabled = !available || input.disabled || !readyFile || input.files[0] !== readyFile || samples.inert;
+  }
+  clear.onclick = () => {
+    input.value = "";
+    input.dispatchEvent(new Event("change"));
+    input.focus();
+  };
+  for (const button of samples.querySelectorAll("[data-example]")) {
+    button.onclick = async () => {
+      if (samples.inert || input.disabled) return;
+      const previous = input.files[0];
+      samples.inert = true;
+      updateSubmit();
+      try {
+        const response = await fetch(button.querySelector("img").src);
+        if (!response.ok) throw new Error();
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([await response.blob()], button.textContent.trim() + ".jpg", {type:"image/jpeg"}));
+        if (previous !== input.files[0]) return;
+        input.files = transfer.files;
+        input.dispatchEvent(new Event("change"));
+        button.setAttribute("aria-pressed", "true");
+      } catch {
+        if (previous === input.files[0]) status.textContent = "Не удалось открыть пример. Загрузите своё фото.";
+      } finally {
+        samples.inert = false;
+        updateSubmit();
+      }
+    };
+  }
   function resetResult() {
     results.replaceChildren();
     results.hidden = true;
@@ -46,10 +81,14 @@
   }
   fetch("/api/ai", { cache: "no-store" }).then(response => response.ok ? response.json() : {}).then(data => {
     available = data.available === true;
-    submit.disabled = !available;
-    if (!available) resultStatus.textContent = unavailableMessage;
+    updateSubmit();
+    resultStatus.textContent = available ? "" : unavailableMessage;
   }).catch(() => { resultStatus.textContent = "Не удалось проверить доступность Lusar AI."; });
   input.addEventListener("change", () => {
+    readyFile = null;
+    clear.hidden = true;
+    samples.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", "false"));
+    updateSubmit();
     resetResult();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = undefined;
@@ -61,7 +100,7 @@
     status.textContent = "";
     const file = input.files[0];
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 4 * 1024 * 1024) {
+    if (!file.size || !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 4 * 1024 * 1024) {
       status.textContent = "Выберите JPEG, PNG или WebP размером до 4 МБ.";
       input.value = "";
       return;
@@ -73,6 +112,9 @@
     image.decode().then(() => {
       if (objectUrl !== next) return;
       preview.src = next;
+      readyFile = file;
+      clear.hidden = false;
+      updateSubmit();
       preview.hidden = false;
       empty.hidden = true;
       fileLabel.setAttribute("data-locale-source", "");
@@ -80,6 +122,7 @@
       if (!input.disabled) status.textContent = "Фото готово к отправке.";
     }).catch(() => {
       if (objectUrl !== next) return;
+      samples.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", "false"));
       URL.revokeObjectURL(next);
       objectUrl = undefined;
       input.value = "";
@@ -133,10 +176,13 @@
   document.querySelector("#ai-form").addEventListener("submit", async event => {
     event.preventDefault();
     const file = input.files[0];
-    if (!available || input.disabled || !file) return;
+    updateSubmit();
+    if (submit.disabled || !file || readyFile !== file) return;
     const submittedWishes = wishes.value;
     submit.disabled = true;
     input.disabled = true;
+    clear.disabled = true;
+    samples.inert = true;
     progress.hidden = false;
     document.querySelector(".ai-stage").setAttribute("aria-busy", "true");
     resetResult();
@@ -214,7 +260,9 @@
         ? error.message : "Не удалось обработать фото. Попробуйте ещё раз.";
     } finally {
       input.disabled = false;
-      submit.disabled = !available;
+      clear.disabled = false;
+      samples.inert = false;
+      updateSubmit();
       progress.hidden = true;
       document.querySelector(".ai-stage").setAttribute("aria-busy", "false");
     }

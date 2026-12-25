@@ -69,22 +69,5 @@
   const demo = find('.guide-demo');
   if (demo) {
     demo.oninput = e=>demo.style.setProperty('--cut',e.target.value+'%');
-    const samples = find('#guide-samples');
-    const input = find('#ai-photo');
-    samples.querySelectorAll('button').forEach(button=>button.onclick=async()=>{
-      const previous = input.files[0];
-      samples.inert=true;
-      try {
-        const response=await fetch('/editorial/studio-'+button.dataset.example+'.jpg');
-        if (!response.ok) throw Error();
-        const files=new DataTransfer();
-        files.items.add(new File([await response.blob()],'room.jpg',{type:'image/jpeg'}));
-        if (previous!==input.files[0]) return;
-        input.files=files.files;
-        input.dispatchEvent(new Event('change',{bubbles:true}));
-      } catch {
-        find('#ai-photo-status').textContent='Не удалось открыть пример. Загрузите своё фото.';
-      } finally { samples.inert=false; }
-    });
   }
 })();

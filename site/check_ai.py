@@ -50,12 +50,26 @@ frame.onload = async () => {
   try {
     const page = frame.contentDocument, win = frame.contentWindow;
     const input = page.querySelector("#ai-photo");
-    await waitFor(() => !page.querySelector("#ai-submit").disabled);
+    const submit = page.querySelector("#ai-submit");
+    function checkBlocked() {
+      require(submit.disabled, "Submit enabled without a decoded photo");
+      page.querySelector("#ai-form").dispatchEvent(new win.Event("submit", {cancelable:true}));
+      require(page.querySelector("#ai-progress").hidden && !win.aiRequests.length, "Unexpected generation");
+    }
+    checkBlocked();
     const invalid = new win.DataTransfer();
     invalid.items.add(new win.File(["invalid"], "test.txt", {type:"text/plain"}));
     input.files = invalid.files;
     input.dispatchEvent(new win.Event("change"));
     require(input.files.length === 0 && !page.querySelector("#ai-empty").hidden, "Invalid upload did not reset");
+    checkBlocked();
+    const broken = new win.DataTransfer();
+    broken.items.add(new win.File(["invalid"], "broken.jpg", {type:"image/jpeg"}));
+    input.files = broken.files;
+    input.dispatchEvent(new win.Event("change"));
+    checkBlocked();
+    await waitFor(() => !input.files.length);
+    checkBlocked();
     const canvas = page.createElement("canvas");
     canvas.width = canvas.height = 16;
     canvas.getContext("2d").fillRect(0, 0, 16, 16);
@@ -65,6 +79,7 @@ frame.onload = async () => {
     const dropzone = page.querySelector("#ai-dropzone");
     dropzone.dispatchEvent(new win.DragEvent("drop", {dataTransfer:transfer,bubbles:true,cancelable:true}));
     await waitFor(() => !page.querySelector("#ai-photo-preview").hidden);
+    await waitFor(() => !submit.disabled);
     require(page.querySelector("#ai-empty").hidden, "Example image remained after upload");
     require(page.querySelector("#ai-file-label").textContent === "room.png", "Filename is missing");
     const preset = page.querySelector("[data-ai-wish]");
@@ -93,6 +108,11 @@ frame.onload = async () => {
     require(!page.querySelector("#ai-photo-preview").hidden && page.querySelector("#ai-visualization").hidden, "Original photo disappeared after an API error");
     require(page.querySelector("#ai-progress").hidden && !page.querySelector("#ai-submit").disabled, "Cannot retry after an API error");
     require(page.documentElement.scrollWidth <= page.documentElement.clientWidth + 1, "AI workspace overflows on mobile");
+    page.querySelector("#ai-clear").click();
+    require(!input.files.length && submit.disabled && !page.querySelector("#ai-empty").hidden, "Clear did not reset photo");
+    require(page.querySelector(".guide-demo").offsetHeight > 100, "Mobile demo collapsed");
+    page.querySelector("#ai-form").dispatchEvent(new win.Event("submit", {cancelable:true}));
+    require(win.aiRequests.length === 2 && page.querySelector("#ai-progress").hidden, "Cleared photo submitted");
     output.textContent = "PASS";
   } catch (error) {
     output.textContent = "FAIL: " + error.message;
