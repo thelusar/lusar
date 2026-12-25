@@ -39,7 +39,7 @@ def render(write, card, actions):
     store = card('pin', t('Магазин LUSAR', 'LUSAR խանութը', 'LUSAR store'), address + b.maps(t))
     details = contact + b.socials(t)
     def contact_panel(image, heading, body):
-        return (f'<section><img src="/editorial/contact-{image}.jpg" width="2172" height="724" alt="">'
+        return (f'<section><img src="/editorial/contact-{image}-day.jpg" width="1254" height="1254" alt="">'
                 f'<div class="contact-copy"><h2>{heading}</h2>{body}</div></section>')
 
     reach = contact_panel('desk', t('Позвоните или напишите', 'Զանգահարեք կամ գրեք', 'Call or message us'),
