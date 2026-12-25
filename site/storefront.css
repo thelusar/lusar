@@ -562,16 +562,31 @@ main.catalog-page, .catalog-page main:not(.home) { padding-top: 1.25rem; }
   font-size:.94rem;
   line-height:1.5;
 }
-.footer-main .footer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem}
-.footer-main .footer-logo{display:block;position:relative;width:min(11rem,100%);margin-bottom:.9rem;container-type:inline-size}
+.footer-main .footer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;width:max-content;max-width:100%}
+.footer-main .footer-brand a[href^="mailto:"]{font:1rem/1.5 Arial,sans-serif;overflow-wrap:anywhere}
+.footer-main .footer-logo{display:block;position:relative;width:100%;margin-bottom:.8rem;container-type:inline-size;--glint:#ffdf9e}
+:root[data-theme="light"] .footer-logo{--glint:#b07826}
 .footer-logo::after{content:"LIGHTING";position:absolute;left:30%;top:81%;width:68%;text-align:center;color:var(--muted);font:500 5cqw/1 Arial,sans-serif;letter-spacing:.52em}
 .footer-logo svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--text);stroke:none}
 .footer-logo::before{
   content:"";display:block;aspect-ratio:606/170;clip-path:polygon(0 0,100% 0,100% 68%,85% 68%,85% 20%,68.7% 20%,68.7% 68%,27% 68%,27% 100%,0 100%);
   mask:url("/lusar-lighting.png") top left/100% auto no-repeat luminance;
-  background:linear-gradient(90deg,var(--metal) 0 25%,var(--text) 25% 100%);
+  background:linear-gradient(105deg,transparent 43%,var(--glint) 50%,transparent 57%) 100% 0/200% 100% no-repeat,
+    linear-gradient(90deg,var(--metal) 0 25%,var(--text) 25% 100%);
 }
-.footer-main .contact-phone{font-size:1.18rem;color:var(--text);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+  .footer-logo::before{animation:lusar-reflection 12s linear infinite}
+  .footer-logo svg{animation:lusar-crossbar 12s linear infinite}
+}
+@keyframes lusar-reflection{
+  0%{background-position:100% 0,0 0}
+  32%,100%{background-position:0 0,0 0}
+}
+@keyframes lusar-crossbar{
+  0%,17.8%,22.2%,100%{fill:var(--text)}
+  20%{fill:var(--glint)}
+}
+.footer-main .contact-phone{font:1.25rem/1.5 Arial,sans-serif;letter-spacing:.007em;color:var(--text);font-variant-numeric:tabular-nums}
 .footer-main h2{margin:0 0 1rem;font-size:1rem;font-weight:600;line-height:1.6}
 .footer-main .footer-group ul{gap:.55rem}
 .footer-main .footer-group a:before{display:none}
