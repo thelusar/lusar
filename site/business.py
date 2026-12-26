@@ -11,8 +11,10 @@ def phone():
     return f'<a class="contact-phone" href="tel:{CONFIG["phone"]}">{CONFIG["phoneDisplay"]}</a>'
 
 
-def store_address(t):
+def store_address(t, *, street_only=False):
     street = t("г. Ереван, ул. С. Зоравар, 11/1", "Երևան, Ս. Զորավար 11/1", "11/1 S. Zoravar Street, Yerevan")
+    if street_only:
+        return f'<address class="store-address"><span>{street}</span></address>'
     market = t("Ереван Маркет, павильон D50", "Երևան Տոնավաճառ, D50 տաղավար", "Yerevan Market, pavilion D50")
     return f'<address class="store-address"><span>{street}</span> <span>{market}</span></address>'
 

@@ -33,7 +33,7 @@ def footer_stores():
     <section class="footer-visit">
       <h2><a href="/{business.CONFIG['storePath']}" title="{t('Как добраться','Ինչպես հասնել','Directions')}">{t("Магазин в Ереване","Խանութ Երևանում","Yerevan store")} <span aria-hidden="true">↗</span></a></h2>
       {mark('<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/>')}
-      {business.store_address(t)}
+      {business.store_address(t, street_only=True)}
       {mark('<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>')}
       <p>{t("Ежедневно 09:30–19:00","Ամեն օր 09:30–19:00","Daily 09:30–19:00")}</p>
       {mark('<path d="M4 3h4l2 5-3 2a16 16 0 0 0 7 7l2-3 5 2v4q0 2-3 1A20 20 0 0 1 3 6q-1-3 1-3Z"/>')}
