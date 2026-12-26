@@ -305,9 +305,10 @@ FOOTER_GROUPS = (
                      ("journal", "Статьи"), ("offers", "Акции"))),
     ("Покупателям", (("delivery", "Доставка"), ("payment", "Оплата"), ("returns", "Гарантия и возврат"),
                      ("faq", "Частые вопросы"), ("support", "Поддержка"))),
-    ("О LUSAR", (("about", "О нас"), ("contacts", "Контакты"), ("partners", "Сотрудничество"), ("news", "Новости"))),
+    ("О LUSAR", (("about", "О нас"), ("contacts", "Контакты"), ("partners", "Сотрудничество"), ("news", "Новости"),
+                 ("sitemap", "Карта сайта"))),
 )
-FOOTER_LEGAL = (("legal", "Правовая информация"), ("sitemap", "Карта сайта"))
+FOOTER_LEGAL = (("legal", "Правовая информация"),)
 FOOTER = [item for _, items in FOOTER_GROUPS for item in items if item[0] not in {"catalog", "rooms"}] + list(FOOTER_LEGAL)
 EXTRA = [
     ("rooms", "Подобрать по комнате"), ("ai", "Lusar AI"), ("favorites", "Избранное"),
@@ -903,7 +904,7 @@ sitemap_groups = (
      [(category_path(key), category["name"]) for key, category in categories.items()]),
     ("По комнатам", [("rooms", "Все комнаты")] + [(f"rooms/{key}", title) for key, (title, _, _) in ROOMS.items()]),
     ("Покупателям", list(FOOTER_GROUPS[1][1]) + [("order-status", "Статус заявки")]),
-    ("О LUSAR", list(FOOTER_GROUPS[2][1]) +
+    ("О LUSAR", [item for item in FOOTER_GROUPS[2][1] if item[0] != "sitemap"] +
      [(path, title) for path, title in EXTRA if path in {"stores", "professionals", "services"}]),
     ("Статьи", (("journal", "Все статьи"), ("journal/guides", "Как выбрать свет"))),
     ("Правовая информация", legal_pages),
