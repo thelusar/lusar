@@ -28,12 +28,11 @@ def footer_stores():
     email = business.CONFIG['email']
     return f"""
     <section class="footer-visit">
-      <h2>{t("Магазин в Ереване","Խանութ Երևանում","Yerevan store")}</h2>
+      <h2><a href="/{business.CONFIG['storePath']}" title="{t('Как добраться','Ինչպես հասնել','Directions')}">{t("Магазин в Ереване","Խանութ Երևանում","Yerevan store")} <span aria-hidden="true">↗</span></a></h2>
       {business.store_address(t)}
       <p>{t("Ежедневно 09:30–19:00","Ամեն օր 09:30–19:00","Daily 09:30–19:00")}</p>
       {business.phone()}
       <a href="mailto:{email}">{email}</a>
-      <a href="/{business.CONFIG['storePath']}">{t("Как добраться","Ինչպես հասնել","Directions")} <span aria-hidden="true">↗</span></a>
     </section>"""
 
 
