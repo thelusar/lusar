@@ -167,8 +167,8 @@ def footer_markup():
             '<svg viewBox="0 0 606 170" aria-hidden="true"><path fill-rule="evenodd" d="M420 115L461 44.5H470L511 115H501L491 98H440L430 115ZM444 91H487L465.5 54Z"/></svg></a>' +
             design.footer_intro() + business.socials(design.t) + '</div>' + groups +
             design.footer_stores() + '</div><div class="footer-bottom"><span>© LUSAR</span>' +
-            '<div class="footer-tools">' + "".join(link(path, label) for path, label in FOOTER_LEGAL) +
-            '<button type="button" id="cookie-settings" hidden>Настройки cookie</button></div>'
+            "".join(link(path, label) for path, label in FOOTER_LEGAL) +
+            '<button type="button" id="cookie-settings" hidden>Настройки cookie</button>'
             '<a class="developer-credit" href="https://sovazone.com/" lang="en" data-locale-source>'
             '<span>Design &amp; Development</span> <small>by</small> <strong>SovaZone</strong></a></div></footer>')
 
