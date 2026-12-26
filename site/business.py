@@ -12,7 +12,8 @@ def phone():
 
 
 def store_address(t, *, street_only=False):
-    street = t("г. Ереван, ул. С. Зоравар, 11/1", "Երևան, Ս. Զորավար 11/1", "11/1 S. Zoravar Street, Yerevan")
+    ru = "г. Ереван, ул.\u00a0С.\u00a0Зоравар, 11/1" if street_only else "г. Ереван, ул. С. Зоравар, 11/1"
+    street = t(ru, "Երևան, Ս. Զորավար 11/1", "11/1 S. Zoravar Street, Yerevan")
     if street_only:
         return f'<address class="store-address"><span>{street}</span></address>'
     market = t("Ереван Маркет, павильон D50", "Երևան Տոնավաճառ, D50 տաղավար", "Yerevan Market, pavilion D50")
