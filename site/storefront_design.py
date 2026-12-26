@@ -19,9 +19,9 @@ def text(value):
 
 def footer_intro():
     email = business.CONFIG['email']
-    intro = '<p>'+t("Люсар — свет для дома, встреч и повседневных открытий. От выразительного подвеса до тихого света у кровати: выбирайте свой характер освещения.",
-      "Լյուսար՝ լույս տան, հանդիպումների և առօրյա բացահայտումների համար։ Արտահայտիչ կախովի լուսատուից մինչև մահճակալի մեղմ լույս․ ընտրեք ձեր լուսավորությունը։",
-      "Lusar is light for home, gathering and everyday discovery. From a statement pendant to a quiet bedside glow: find your own way to light a room.")+'</p>'
+    intro = '<p>'+t("LUSAR — свет для дома, встреч и повседневных открытий. От выразительного подвеса до тихого света у кровати: выбирайте свой характер освещения.",
+      "LUSAR՝ լույս տան, հանդիպումների և առօրյա բացահայտումների համար։ Արտահայտիչ կախովի լուսատուից մինչև մահճակալի մեղմ լույս․ ընտրեք ձեր լուսավորությունը։",
+      "LUSAR is light for home, gathering and everyday discovery. From a statement pendant to a quiet bedside glow: find your own way to light a room.")+'</p>'
     return intro + business.phone() + f'<a href="mailto:{email}">{email}</a>'
 
 
