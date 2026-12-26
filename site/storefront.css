@@ -595,10 +595,10 @@ main.catalog-page, .catalog-page main:not(.home) { padding-top: 1.25rem; }
 }
 .footer-main .contact-phone{color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 .footer-main h2{margin:0 0 1rem;font-size:1rem;font-weight:600;line-height:1.6}
-.site-footer .footer-main .footer-group ul{gap:.8rem}
-.site-footer .footer-main .footer-group h2{margin-bottom:1.25rem}
+.site-footer .footer-main .footer-group ul{gap:.65rem}
+.site-footer .footer-main .footer-group h2{margin-bottom:1.1rem}
 .footer-main .footer-group a:before{display:none}
-.footer-main .footer-visit{row-gap:.8rem}
+.footer-main .footer-visit{row-gap:.65rem}
 .footer-visit{display:grid;grid-template-columns:1.1rem minmax(0,1fr);gap:.55rem .68rem;align-items:start;min-width:0;line-height:1.5}
 .footer-visit>svg{width:1.08rem;height:1.08rem;margin-top:.16rem;color:var(--metal)}
 .footer-visit address,.footer-visit p{color:var(--muted);font-style:normal;margin:0;max-width:100%}
