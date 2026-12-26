@@ -167,8 +167,8 @@ def footer_markup():
             '<svg viewBox="0 0 606 170" aria-hidden="true"><path fill-rule="evenodd" d="M420 115L461 44.5H470L511 115H501L491 98H440L430 115ZM444 91H487L465.5 54Z"/></svg></a>' +
             design.footer_intro() + business.socials(design.t) + '</div>' + groups +
             design.footer_stores() + '</div><div class="footer-bottom"><span>© LUSAR</span>' +
-            "".join(link(path, label) for path, label in FOOTER_LEGAL) +
-            '<button type="button" id="cookie-settings" hidden>Настройки cookie</button>'
+            '<div class="footer-tools">' + "".join(link(path, label) for path, label in FOOTER_LEGAL) +
+            '<button type="button" id="cookie-settings" hidden>Настройки cookie</button></div>'
             '<a class="developer-credit" href="https://sovazone.com/" lang="en" data-locale-source>'
             '<span>Design &amp; Development</span> <small>by</small> <strong>SovaZone</strong></a></div></footer>')
 
@@ -692,8 +692,9 @@ write("support", "Поддержка и сервис",
                        info_actions((("order-status", "Проверить статус заявки"), ("faq", "Частые вопросы")))) +
       '</div><script src="/support.js" defer></script>',
       description="Связь с LUSAR по вопросам товаров и заказов. Часы работы, телефон и проверка статуса заявки.")
+legal_pages = [(path, title) for path, title in EXTRA if path.startswith("legal/")]
 write("legal", "Правовая информация",
-      listing([(path, title) for path, title in EXTRA if path.startswith("legal/")]))
+      '<div class="legal-index">' + listing(legal_pages) + '</div>')
 write("legal/cookies", "Политика cookie",
       '<div class="info-cards info-cards-pair">' +
       information_card("orders", "Настройки сайта",
@@ -896,15 +897,16 @@ write("order-status", "Статус заявки", f"""
 <script src="/order-status.js" defer></script>
 """, draft=True)
 sitemap_groups = (
-    ("Каталог", [("", "Главная"), ("catalog", "Все светильники"), ("ai", "Lusar AI"), ("brands", "Бренды")] +
-     [(category_path(key), category["name"]) for key, category in categories.items()] +
+    ("Выбор света", [("", "Главная"), ("ai", "Lusar AI"), ("offers", "Акции"), ("brands", "Бренды")] +
      [(brand_path(key), brand["name"]) for key, brand in brands.items()]),
+    ("Каталог", [("catalog", "Все светильники")] +
+     [(category_path(key), category["name"]) for key, category in categories.items()]),
     ("По комнатам", [("rooms", "Все комнаты")] + [(f"rooms/{key}", title) for key, (title, _, _) in ROOMS.items()]),
     ("Покупателям", list(FOOTER_GROUPS[1][1]) + [("order-status", "Статус заявки")]),
     ("О LUSAR", list(FOOTER_GROUPS[2][1]) +
      [(path, title) for path, title in EXTRA if path in {"stores", "professionals", "services"}]),
-    ("Статьи", (("journal", "Все статьи"), ("journal/guides", "Как выбрать свет"), ("offers", "Акции"))),
-    ("Правовая информация", [(path, title) for path, title in EXTRA if path.startswith("legal/")]),
+    ("Статьи", (("journal", "Все статьи"), ("journal/guides", "Как выбрать свет"))),
+    ("Правовая информация", legal_pages),
     ("Личный кабинет", (("account", "Обзор"), ("account/orders", "Мои заказы"), ("account/settings", "Профиль"),
                        ("account/loyalty", "Мои скидки"), ("cart", "Корзина"), ("favorites", "Избранное"))),
 )
