@@ -63,7 +63,7 @@
       button.type = 'button';
       button.dataset.styleChoice = style;
       button.setAttribute('role', 'radio');
-      button.innerHTML = '<span class="style-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span class="style-name"></span><span class="style-check" aria-hidden="true">✓</span>';
+      button.innerHTML = '<span class="style-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span class="style-name"></span><span class="style-check" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span>';
       panel.querySelector('.style-options').append(button);
       return button;
     });
