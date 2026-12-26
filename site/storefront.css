@@ -565,7 +565,8 @@ main.catalog-page, .catalog-page main:not(.home) { padding-top: 1.25rem; }
 }
 .footer-main .footer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;width:max-content;max-width:100%}
 .footer-main .footer-brand a[href^="mailto:"]{font:1rem/1.5 Arial,sans-serif;overflow-wrap:anywhere}
-.footer-main .footer-logo{display:block;position:relative;width:100%;margin-bottom:.8rem;container-type:inline-size;--glint:#ffdf9e}
+.footer-main .footer-brand p{margin:0 0 .45rem;font-size:.9rem;text-wrap:pretty}
+.footer-main .footer-logo{display:block;position:relative;width:100%;max-width:10.9rem;margin-bottom:.35rem;container-type:inline-size;--glint:#ffdf9e}
 :root[data-theme="light"] .footer-logo{--glint:#b07826}
 .footer-logo::after{content:"LIGHTING";position:absolute;left:30%;top:81%;width:68%;text-align:center;color:var(--muted);font:500 5cqw/1 Arial,sans-serif;letter-spacing:.52em}
 .footer-logo svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--text);stroke:none}
