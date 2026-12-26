@@ -28,17 +28,17 @@
   });
 })();
 
-// Light the tab once on arrival or return, then leave the gold mark still.
-window.addEventListener("load", () => {
-  const icon = document.querySelector('link[rel="icon"][href="/favicon.svg"]');
-  if (!icon) return;
+// Use one unambiguous icon candidate while the visible tab is pulsing.
+document.addEventListener("DOMContentLoaded", () => {
+  const icons = document.querySelectorAll('link[rel="icon"]');
+  if (!icons.length) return;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 64;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const frames = [];
-  const last = 20;
+  const last = 16;
   let timer;
 
   function frame(i) {
@@ -74,19 +74,30 @@ window.addEventListener("load", () => {
     return frames[i] = canvas.toDataURL("image/png");
   }
 
+  if (!ctx.roundRect) return;
+  const icon = document.createElement("link");
+  icon.rel = "icon";
+  icon.type = "image/png";
+  icon.sizes = "64x64";
+  icon.href = frame(last);
+  document.head.append(icon);
+  icons.forEach(node => node.remove());
+
   function ignite() {
     clearInterval(timer);
-    if (document.hidden) return;
-    let i = motion.matches ? last : 0;
-    icon.type = "image/png";
-    icon.href = frame(i);
-    if (i < last) timer = setInterval(() => {
-      icon.href = frame(++i);
-      if (i === last) clearInterval(timer);
-    }, 60);
+    if (document.hidden || motion.matches) {
+      icon.href = frame(last);
+      return;
+    }
+    let i = 0;
+    icon.href = frame(0);
+    timer = setInterval(() => {
+      i = (i + 1) % (2 * last);
+      icon.href = frame(Math.min(i, 2 * last - i));
+    }, 125);
   }
-  if (!ctx.roundRect) return;
   document.addEventListener("visibilitychange", ignite);
+  window.addEventListener("pageshow", ignite);
   motion.addEventListener("change", ignite);
   document.querySelector("#theme-toggle")?.addEventListener("click", ignite);
   ignite();
