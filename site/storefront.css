@@ -556,9 +556,10 @@ main.catalog-page, .catalog-page main:not(.home) { padding-top: 1.25rem; }
 
 
 /* Storefront footer */
+.site-footer{padding-block:clamp(2rem,3.5vw,4rem) 1.5rem}
 .site-footer .footer-main{
-  grid-template-columns:1.55fr .9fr .95fr .8fr 1.5fr;
-  gap:2rem clamp(1.25rem,2.4vw,3rem);
+  grid-template-columns:minmax(19rem,1.42fr) repeat(3,1fr) minmax(16rem,max-content);
+  gap:2.75rem clamp(1.25rem,3vw,4rem);
   align-items:start;
   font-size:.94rem;
   line-height:1.5;
@@ -594,9 +595,10 @@ main.catalog-page, .catalog-page main:not(.home) { padding-top: 1.25rem; }
 }
 .footer-main .contact-phone{color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 .footer-main h2{margin:0 0 1rem;font-size:1rem;font-weight:600;line-height:1.6}
-.footer-main .footer-group ul{gap:.55rem}
+.site-footer .footer-main .footer-group ul{gap:.8rem}
+.site-footer .footer-main .footer-group h2{margin-bottom:1.25rem}
 .footer-main .footer-group a:before{display:none}
-.footer-main .footer-visit{border-inline-start:1px solid var(--line);padding-inline-start:clamp(1.25rem,2.4vw,3rem)}
+.footer-main .footer-visit{row-gap:.8rem}
 .footer-visit{display:grid;grid-template-columns:1.1rem minmax(0,1fr);gap:.55rem .68rem;align-items:start;min-width:0;line-height:1.5}
 .footer-visit>svg{width:1.08rem;height:1.08rem;margin-top:.16rem;color:var(--metal)}
 .footer-visit address,.footer-visit p{color:var(--muted);font-style:normal;margin:0;max-width:100%}
@@ -607,12 +609,18 @@ main.catalog-page, .catalog-page main:not(.home) { padding-top: 1.25rem; }
 @media(min-width:43.01rem){
   .footer-main .footer-visit{justify-self:end;width:max-content;max-width:100%}
 }
-.footer-main .footer-visit h2{grid-column:1/-1;margin-bottom:0}
+@media(min-width:78.01rem){
+  .footer-main .footer-visit{grid-template-rows:auto auto auto 1.5em auto auto}
+  .footer-visit>svg:has(+ .contact-phone),.footer-visit>.contact-phone{grid-row:5}
+  .footer-visit>svg:has(+ a[href^="mailto:"]),.footer-visit>a[href^="mailto:"]{grid-row:6}
+  .site-footer .footer-main .footer-brand p{line-height:1.85;margin-top:1rem}
+}
+.footer-main .footer-visit h2{grid-column:1/-1;margin-bottom:.45rem}
 .footer-visit h2 a{color:var(--text)}
 .footer-visit h2 a span{color:var(--metal)}
 .footer-visit a,.footer-main a:hover{color:var(--metal)}
 .footer-visit a span{margin-inline-start:.25rem}
-.site-footer .footer-bottom{border-top:1px solid var(--line);margin-top:1.75rem;padding-top:1rem;font-size:.85rem;gap:.55rem 1.5rem}
+.site-footer .footer-bottom{border-top:1px solid var(--line);margin-top:clamp(2rem,3.25vw,4rem);padding-top:1.5rem;font-size:.85rem;gap:.55rem 1.5rem}
 @media(max-width:78rem){
   .site-footer .footer-main{grid-template-columns:repeat(6,minmax(0,1fr))}
   .footer-main .footer-group{grid-column:span 2}
