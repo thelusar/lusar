@@ -18,19 +18,21 @@ def text(value):
     return t(*value)
 
 def footer_intro():
-    email = business.CONFIG['email']
     intro = '<p>'+t("LUSAR — свет для дома, встреч и повседневных открытий. От выразительного подвеса до тихого света у кровати: выбирайте свой характер освещения.",
       "LUSAR՝ լույս տան, հանդիպումների և առօրյա բացահայտումների համար։ Արտահայտիչ կախովի լուսատուից մինչև մահճակալի մեղմ լույս․ ընտրեք ձեր լուսավորությունը։",
       "LUSAR is light for home, gathering and everyday discovery. From a statement pendant to a quiet bedside glow: find your own way to light a room.")+'</p>'
-    return intro + business.phone() + f'<a href="mailto:{email}">{email}</a>'
+    return intro
 
 
 def footer_stores():
+    email = business.CONFIG['email']
     return f"""
     <section class="footer-visit">
       <h2>{t("Магазин в Ереване","Խանութ Երևանում","Yerevan store")}</h2>
       {business.store_address(t)}
       <p>{t("Ежедневно 09:30–19:00","Ամեն օր 09:30–19:00","Daily 09:30–19:00")}</p>
+      {business.phone()}
+      <a href="mailto:{email}">{email}</a>
       <a href="/{business.CONFIG['storePath']}">{t("Как добраться","Ինչպես հասնել","Directions")} <span aria-hidden="true">↗</span></a>
     </section>"""
 

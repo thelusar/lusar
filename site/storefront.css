@@ -564,7 +564,7 @@ main.catalog-page, .catalog-page main:not(.home) { padding-top: 1.25rem; }
   line-height:1.5;
 }
 .footer-main .footer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;width:max-content;max-width:100%}
-.footer-main .footer-brand a[href^="mailto:"]{font:1rem/1.5 Arial,sans-serif;overflow-wrap:anywhere}
+.footer-visit a[href^="mailto:"]{color:var(--muted);overflow-wrap:anywhere}
 .footer-main .footer-brand p{margin:0 0 .45rem;font-size:.9rem;text-wrap:pretty}
 .footer-main .footer-logo{display:block;position:relative;width:100%;max-width:10.9rem;margin-bottom:.35rem;container-type:inline-size;--glint:#ffdf9e}
 :root[data-theme="light"] .footer-logo{--glint:#b07826}
@@ -588,12 +588,15 @@ main.catalog-page, .catalog-page main:not(.home) { padding-top: 1.25rem; }
   0%,17.8%,22.2%,100%{fill:var(--text)}
   20%{fill:var(--glint)}
 }
-.footer-main .contact-phone{font:1.25rem/1.5 Arial,sans-serif;letter-spacing:.007em;color:var(--text);font-variant-numeric:tabular-nums}
+.footer-main .contact-phone{color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 .footer-main h2{margin:0 0 1rem;font-size:1rem;font-weight:600;line-height:1.6}
 .footer-main .footer-group ul{gap:.55rem}
 .footer-main .footer-group a:before{display:none}
 .footer-main .footer-visit{border-inline-start:1px solid var(--line);padding-inline-start:clamp(1.25rem,2.4vw,3rem)}
-.footer-visit address,.footer-visit p{color:var(--muted);font-style:normal;margin:0 0 .65rem;max-width:32ch}
+.footer-visit{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.45}
+.footer-visit address,.footer-visit p{color:var(--muted);font-style:normal;margin:0;max-width:100%}
+.footer-visit p,.footer-visit>a{margin-top:.32rem;max-width:100%}
+@media(min-width:78rem){.footer-visit p,.footer-visit>a{margin-top:.15rem}}
 .footer-visit a,.footer-main a:hover{color:var(--metal)}
 .footer-visit a span{margin-inline-start:.25rem}
 .site-footer .footer-bottom{border-top:1px solid var(--line);margin-top:1.75rem;padding-top:1rem;font-size:.85rem;gap:.55rem 1.5rem}
