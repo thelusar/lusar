@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 
 import serve
 import discovery
+import localized
 from check_checkout import EDGE
 
 PAGES = ["selection", "services", "professionals/request", "account/notifications", "legal/cookies", "legal/loyalty", "contacts", "stores", "stores/yerevan-smbat-zoravar", "about", "delivery", "payment", "returns", "professionals", "partners", "news", "legal/terms", "legal/privacy", "legal/ai", "faq", "support"]
@@ -69,17 +70,26 @@ def check_static(directory):
                 assert (directory / urlsplit(image).path[1:]).is_file(), route
         for schema in meta.schemas:
             types[schema["@type"]] = types.get(schema["@type"], 0) + 1
-        if route:
+        lang, _, rest = route.partition("/")
+        if lang not in ("hy", "en"):
+            lang, rest = "ru", route
+        assert f'<html lang="{lang}"' in markup
+        assert f'property="og:url" content="{url}"' in markup
+        assert f'href="{localized.address("","contacts",lang)}"' in markup
+        assert localized.alternates("https://lusar.am", rest) in markup
+        for alt in localized.LANGS:
+            assert localized.address("https://lusar.am", rest, alt) in urls
+        if rest:
             crumbs = next(s for s in meta.schemas if s.get("@type") == "BreadcrumbList")["itemListElement"]
-            assert crumbs[-1]["item"] == url and crumbs[0]["item"] == "https://lusar.am/", route
+            assert crumbs[-1]["item"] == url and crumbs[0]["item"] == localized.address("https://lusar.am", "", lang), route
         for href in meta.links:
             link = urlsplit(href)
             if not href.startswith("/") or href.startswith("//") or link.path.startswith(("/auth/", "/api/", "/manager/")):
                 continue
             target = directory / unquote(link.path).strip("/")
             assert target.is_file() or (target / "index.html").is_file(), f"Broken internal link: {url} -> {href}"
-    assert types.get("Store") == 1, "Expected exactly one real store"
-    assert types.get("Product") and types.get("Article") == 20, "Missing product/article schema"
+    assert types.get("Store") == 3, "Expected one store per language"
+    assert types.get("Product") and types.get("Article") == 60, "Missing product/article schema"
     assert ("Sitemap: https://lusar.am/sitemap.xml" in (directory / "robots.txt").read_text()) == discovery.INDEXING
     print(json.dumps({"sitemapPages": len(urls), "indexing": discovery.INDEXING, "schemaTypes": types}))
 

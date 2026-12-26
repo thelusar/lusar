@@ -34,7 +34,7 @@ if (continueLinks.length) {
     if (!value) return "";
     try {
       const url = new URL(value, location.origin);
-      const browsingPage = /^\/(?:catalog(?:\/.*)?|search|favorites|compare)\/?$/.test(url.pathname);
+      const browsingPage = /^\/(?:(?:hy|en)\/)?(?:catalog(?:\/.*)?|search|favorites|compare)\/?$/.test(url.pathname);
       return url.origin === location.origin && browsingPage ? url.pathname + url.search + url.hash : "";
     } catch {
       return "";

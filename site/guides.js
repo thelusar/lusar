@@ -52,7 +52,7 @@
       filter();
     });
   }
-  if (location.pathname.replace(/\/$/,'')==='/returns') {
+  if (location.pathname.replace(/^\/(?:hy|en)(?=\/|$)/, "").replace(/\/$/,'')==='/returns') {
     const cards = find('.info-cards');
     cards.className='faq-list guide-policy';
     cards.querySelectorAll('section').forEach((card,i)=>{

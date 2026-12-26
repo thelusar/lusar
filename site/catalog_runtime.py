@@ -85,7 +85,7 @@ class CatalogService:
             replace_snapshot(data, snapshot)
             environment = {**os.environ, "LUSAR_CATALOG_PATH": str(snapshot), "LUSAR_BUILD_DIR": str(directory / "dist")}
             subprocess.run([sys.executable, "-B", str(ROOT / "build.py")], env=environment,
-                           capture_output=True, timeout=30, check=True)
+                           capture_output=True, timeout=180, check=True)
             return Generation(revision(data), data, directory / "dist", snapshot)
         except Exception:
             self._remove(directory)
@@ -142,4 +142,4 @@ class CatalogService:
     def close(self):
         self.stop.set()
         if self.worker:
-            self.worker.join(timeout=40)
+            self.worker.join(timeout=190)

@@ -175,6 +175,7 @@ def footer_markup():
 
 import guides
 import discovery
+import localized
 
 
 def write(path, title, body, draft=False, *, description="", image="", structured_data=None):
@@ -960,7 +961,8 @@ write("catalog/unavailable", "Товар сейчас недоступен",
       information_card("lamp", "Все светильники", "<p>Посмотрите актуальные товары в каталоге.</p>" +
                        info_actions((("catalog", "Открыть каталог"),)), featured=True) + '</div>', draft=True)
 sitemap = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-for url in sorted(set(indexable)):
+routes = {urlsplit(url).path.strip("/") for url in indexable}
+for url in sorted(localized.address(PUBLIC_ORIGIN, route, lang) for route in routes for lang in localized.LANGS):
     ElementTree.SubElement(ElementTree.SubElement(sitemap, "url"), "loc").text = url
 ElementTree.ElementTree(sitemap).write(OUT / "sitemap.xml", encoding="utf-8", xml_declaration=True)
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n" + (f"Sitemap: {PUBLIC_ORIGIN}/sitemap.xml\n" if discovery.INDEXING else ""), encoding="utf-8")
@@ -968,8 +970,11 @@ ElementTree.ElementTree(sitemap).write(OUT / "sitemap.xml", encoding="utf-8", xm
 for asset in ("staff.css", "staff.js"):
     (OUT / asset).write_bytes((ROOT / asset).read_bytes())
 (OUT / "theme.js").write_bytes((ROOT / "theme.js").read_bytes())
-(OUT / "locale.js").write_text((ROOT / "locale.js").read_text(encoding="utf-8").replace(
-    '  const labels =', '  Object.assign(translations, ' + json.dumps(design.TRANSLATIONS,ensure_ascii=False) + ');\n  const labels ='), encoding="utf-8")
+locale_source = (ROOT / "locale.js").read_text(encoding="utf-8")
+dictionary = json.loads((ROOT / "ui-translations.json").read_text(encoding="utf-8"))
+dictionary.update(design.TRANSLATIONS)
+(OUT / "locale.js").write_text(locale_source.replace("/* dictionary */ {}", json.dumps(dictionary, ensure_ascii=False))
+    .replace("/* routes */ []", json.dumps(sorted(routes))), encoding="utf-8")
 for asset in ("storefront.css", "storefront.js", "styles.css", "styles.js"):
     (OUT / asset).write_bytes((ROOT / asset).read_bytes())
 (OUT / "editorial").mkdir(exist_ok=True)
@@ -1080,10 +1085,23 @@ def version_asset(match):
     parameters.append(f'asset={asset_versions[name]}')
     return f'{attribute}="/{name}?{"&amp;".join(parameters)}"'
 
-for page in OUT.rglob("*.html"):
+for lang in localized.LANGS[1:]:
+    for old in (OUT / lang).rglob("index.html"):
+        if old.parent.relative_to(OUT / lang).as_posix().strip(".") not in routes:
+            old.unlink()
+for page in list(OUT.rglob("*.html")):
+    if page.relative_to(OUT).parts[0] in localized.LANGS[1:]:
+        continue
     markup = page.read_text(encoding="utf-8")
     markup = re.sub(r'(src|href)="/([^/"?]+\.(?:js|css))(\?[^"<>]*)?"',
                     version_asset, markup)
+    route = page.parent.relative_to(OUT).as_posix().strip(".")
+    if page.name == "index.html" and route in routes:
+        markup = markup.replace("</head>", localized.alternates(PUBLIC_ORIGIN, route) + "</head>")
+        for lang in localized.LANGS[1:]:
+            target = OUT / lang / route / "index.html"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(localized.LocalPage(markup, lang, routes, dictionary, PUBLIC_ORIGIN, route).render(), encoding="utf-8")
     page.write_text(markup, encoding="utf-8")
 
 # Precompress text once at build time instead of spending request CPU on it.

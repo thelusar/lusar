@@ -3,7 +3,8 @@
   if (!version) return;
   let checking = false;
   // Only pages that display catalog data need background freshness checks.
-  const commercePage = location.pathname === "/" || /^\/(catalog|offers|cart|checkout|favorites|compare|search)(\/|$)/.test(location.pathname);
+  const pagePath = location.pathname.replace(/^\/(?:hy|en)(?=\/|$)/, "") || "/";
+  const commercePage = pagePath === "/" || /^\/(catalog|offers|cart|checkout|favorites|compare|search)(\/|$)/.test(pagePath);
   async function check() {
     if (checking || document.hidden || !commercePage) return;
     checking = true;
