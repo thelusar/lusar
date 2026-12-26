@@ -568,7 +568,7 @@ main.catalog-page, .catalog-page main:not(.home) { padding-top: 1.25rem; }
 .site-footer .footer-main .footer-brand p{margin:.65rem 0 0;font-size:.92rem;line-height:1.65;text-wrap:balance;max-width:38ch}
 .site-footer .footer-main .footer-brand{width:100%;container-type:inline-size}
 @container (min-width:18.5rem){
-  .site-footer .footer-main .footer-brand p:lang(ru){font-size:clamp(.875rem,4.65cqw,.95rem);max-width:21.4em}
+  .site-footer .footer-main .footer-brand p:lang(ru){font-size:clamp(.875rem,4.65cqw,.9rem);max-width:21.4em}
 }
 .footer-main .footer-logo{display:block;position:relative;width:100%;max-width:10.9rem;margin-bottom:.35rem;container-type:inline-size;--glint:#ffdf9e}
 :root[data-theme="light"] .footer-logo{--glint:#b07826}
