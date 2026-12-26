@@ -112,6 +112,30 @@ ROOM_PLANS = {
     "Էլեկտրիկին ցույց տվեք տեղադրումն ու անձրևի ազդեցությունը։ Լույսն ուղղեք ներքև, ոչ հարևանների պատուհաններին։ Միացումը վստահեք մասնագետին։",
     "Show the mounting position and rain exposure to an electrician. Aim light down, away from neighbours' windows, and use qualified installation."]]}
 
+# Each room links to its lead guide. Guides in the same group form a reading loop.
+ROOM_GUIDES = {
+    "living-room": ("yerevan-layers", "low-ceiling", "dimming", "tuff-colour", "gyumri-home"),
+    "bedroom": ("gyumri-bedroom", "child-room"),
+    "kitchen": ("kitchen-zones", "family-dining", "led-shelves", "yerevan-cafe"),
+    "workspace": ("home-office", "colour-rendering", "track-light"),
+    "outdoors": ("dilijan-terrace", "yerevan-balcony", "sevan-house"),
+    "": ("ai-planning", "bathroom", "hallway"),
+}
+
+
+def guide_links(slug):
+    for room, group in ROOM_GUIDES.items():
+        if slug in group:
+            other = group[(group.index(slug) + 1) % len(group)]
+            target = next((a for a in ARTICLES if a["slug"] == other), None)
+            path = "/rooms/" + room if room else "/rooms"
+            links = '<p><a href="'+path+'">'+t("Подбор по комнате","Ընտրություն ըստ սենյակի","Browse by room")+'</a></p>'
+            if target:
+                links += '<p><a href="/journal/'+other+'">'+text(target["title"])+'</a></p>'
+            return links
+    return ""
+
+
 def render_rooms(write, rooms, category_cards, product_grid, products, icon):
     title=t("Свет для каждой комнаты","Լույս՝ յուրաքանչյուր սենյակի համար","Light for every room")
     intro=t("Начните с того, как вы живёте в пространстве. Подскажем, какие задачи разделить, что измерить и какие светильники посмотреть.",
@@ -122,9 +146,11 @@ def render_rooms(write, rooms, category_cards, product_grid, products, icon):
         cards.append('<a class="room-card" href="/rooms/'+key+'"><img src="/editorial/'+ROOM_IMAGES[key]+'.webp" width="960" height="540" loading="lazy" alt=""><div><h2>'+html.escape(name)+'</h2><p>'+html.escape(tip)+'</p><span class="room-card-meta">'+icon(ROOM_ICON[key])+t("Сценарий и подборка","Սցենար և ընտրանի","Plan and collection")+'</span></div></a>')
         plan='<div class="room-plan">'+''.join('<article><span class="step-number">0'+str(i)+'</span><h2>'+text(h)+'</h2><p>'+text(p)+'</p></article>' for i,(h,p) in enumerate(zip([
           ["Задача","Խնդիրը","The task"],["Сценарий","Սցենարը","The plan"],["Перед покупкой","Գնելուց առաջ","Before ordering"]],ROOM_PLANS[key]),1))+'</div>'
+        guide = next((a for a in ARTICLES if a["slug"] in ROOM_GUIDES.get(key, ())), None)
+        reading = '<p><a class="direction-link" href="/journal/'+guide["slug"]+'">'+text(guide["title"])+'</a></p>' if guide else ""
         write("rooms/"+key,name,'<section class="room-detail-hero"><img src="/editorial/'+ROOM_IMAGES[key]+'.webp" width="960" height="540" alt=""><div><a href="/rooms">'+t("Все комнаты","Բոլոր սենյակները","All rooms")+'</a><h1>'+html.escape(name)+'</h1><p>'+html.escape(tip)+'</p><a class="ai-action" href="/ai">'+icon("spark")+'Lusar AI · '+t("Примерить свет","Փորձել լուսավորությունը","Preview the lighting")+'</a></div></section>'+plan+
           '<div class="section-heading"><h2>'+t("Подходящие категории","Համապատասխան կատեգորիաներ","Explore these categories")+'</h2></div>'+category_cards([key for key in related])+
-          '<div class="section-heading"><h2>'+t("Светильники для вашего сценария","Լուսատուներ ձեր սցենարի համար","Fixtures for your plan")+'</h2></div>'+product_grid([item for item in products if item["categoryId"] in related][:6]),description=tip)
+          '<div class="section-heading"><h2>'+t("Светильники для вашего сценария","Լուսատուներ ձեր սցենարի համար","Fixtures for your plan")+'</h2></div>'+product_grid([item for item in products if item["categoryId"] in related][:6])+reading,description=tip)
     write("rooms","Подобрать свет по комнате",'<header class="editorial-heading"><div><span class="eyebrow">LUSAR · '+t("По комнатам","Ըստ սենյակի","By room")+'</span><h1>'+title+'</h1><p>'+intro+'</p></div><a class="ai-action" href="/ai">'+icon("spark")+'Lusar AI</a></header><div class="room-gallery">'+''.join(cards)+'</div>',description="Практические сценарии освещения гостиной, спальни, кухни, рабочего места и террасы в Армении.")
 
 ROOM_ICON={"living-room":"sofa","bedroom":"bed","kitchen":"dining","workspace":"desk","outdoors":"outdoor"}
@@ -142,6 +168,7 @@ def render_journal(write):
         if item.get("sources"):
             content+='<div class="article-sources"><span>'+t("Источники по теме","Թեմայի աղբյուրներ","Further reading")+'</span><br>'+''.join('<a href="'+url+'" rel="noopener">'+html.escape(label)+'</a>' for label,url in item["sources"])+'</div>'
         content+='</article><aside class="article-aside"><h2>'+t("От идеи к своему свету","Գաղափարից՝ ձեր լուսավորությանը","From idea to your own lighting")+'</h2><p>'+t("Сохраните размеры комнаты, выберите модели и оцените их на своём фото. Наличие и детали установки уточните у менеджера.","Գրեք սենյակի չափերը, ընտրեք մոդելները և գնահատեք ձեր լուսանկարում։ Առկայությունն ու տեղադրման մանրամասները ճշտեք մենեջերի հետ։","Note your room dimensions, choose fixtures and preview them on your photo. Ask a manager about availability and installation details.")+'</p><a class="button-link" href="/catalog">'+t("Открыть каталог","Բացել կատալոգը","Explore catalogue")+'</a><p><a class="ai-action" href="/ai"><svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"/></svg> Lusar AI</a></p><a href="tel:+37498300990">+374 (98) 30-09-90</a></aside></div>'
+        content = content.replace("</aside>", guide_links(item["slug"]) + "</aside>")
         write("journal/"+item["slug"],item["title"][0],content,description=item["intro"][0],image="https://lusar.am/editorial/"+item["slug"]+".webp",
           structured_data={"@context":"https://schema.org","@type":"Article","headline":item["title"][0],"description":item["intro"][0],"image":"https://lusar.am/editorial/"+item["slug"]+".webp","author":{"@type":"Organization","name":"LUSAR"},"publisher":{"@type":"Organization","name":"LUSAR"},"inLanguage":"ru","mainEntityOfPage":"https://lusar.am/journal/"+item["slug"]})
 

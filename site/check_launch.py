@@ -10,6 +10,7 @@ from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
 import serve
+import discovery
 from check_checkout import EDGE
 
 PAGES = ["selection", "services", "professionals/request", "account/notifications", "legal/cookies", "legal/loyalty", "contacts", "stores", "stores/yerevan-smbat-zoravar", "about", "delivery", "payment", "returns", "professionals", "partners", "news", "legal/terms", "legal/privacy", "legal/ai", "faq", "support"]
@@ -58,6 +59,14 @@ def check_static(directory):
         assert meta.description.strip(), f"Missing description: {route}"
         assert meta.canonical == url, f"Canonical mismatch: {route}"
         assert 'name="robots" content="noindex"' not in markup, f"Draft in sitemap: {route}"
+        assert ('content="noindex, follow"' in markup) != discovery.INDEXING, route
+        assert markup.count("<h1") == 1, route
+        assert 'name="twitter:card" content="summary_large_image"' in markup, route
+        for key in ("og:image", "twitter:image"):
+            image = markup.split(key + '" content="', 1)[1].split('"', 1)[0]
+            assert image.startswith("https://"), (route, image)
+            if image.startswith("https://lusar.am/share-"):
+                assert (directory / urlsplit(image).path[1:]).is_file(), route
         for schema in meta.schemas:
             types[schema["@type"]] = types.get(schema["@type"], 0) + 1
         if route:
@@ -71,8 +80,8 @@ def check_static(directory):
             assert target.is_file() or (target / "index.html").is_file(), f"Broken internal link: {url} -> {href}"
     assert types.get("Store") == 1, "Expected exactly one real store"
     assert types.get("Product") and types.get("Article") == 20, "Missing product/article schema"
-    assert "Sitemap: https://lusar.am/sitemap.xml" in (directory / "robots.txt").read_text()
-    print(json.dumps({"indexablePages": len(urls), "schemaTypes": types}))
+    assert ("Sitemap: https://lusar.am/sitemap.xml" in (directory / "robots.txt").read_text()) == discovery.INDEXING
+    print(json.dumps({"sitemapPages": len(urls), "indexing": discovery.INDEXING, "schemaTypes": types}))
 
 
 CHECK = '''<!doctype html><meta charset="utf-8"><output>WAIT</output><iframe width="1440" height="1000"></iframe>

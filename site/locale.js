@@ -605,7 +605,9 @@
     document.querySelector("#language-display").textContent = labels[language];
     translateTree(document.body);
     for (const [element, source] of pageMetadata) element.content = text(source);
-    document.title = text(originalTitle.replace(/ — LUSAR$/u, "")) + " — LUSAR";
+    const label = document.documentElement.dataset.pageLabel || originalTitle.replace(/ — LUSAR$/u, "");
+    const localized = text(label);
+    document.title = language === "ru" ? originalTitle : localized + (/LUSAR/i.test(localized) ? "" : " — LUSAR");
     document.dispatchEvent(new Event("lusar-language-change"));
   }
 

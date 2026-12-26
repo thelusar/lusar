@@ -10,6 +10,7 @@ from threading import Thread
 from urllib.parse import urlsplit
 
 import ai_telegram
+import discovery
 import ai_limits
 import lusar_ai
 import notify_orders
@@ -33,6 +34,8 @@ class StagingHandler(serve.Handler):
         private = path.startswith(("/account", "/auth/", "/manager/", "/api/", "/checkout", "/cart", "/favorites"))
         if not self.public_request() or private:
             self.send_header("X-Robots-Tag", "noindex, nofollow")
+        elif not discovery.INDEXING:
+            self.send_header("X-Robots-Tag", "noindex")
         self.send_header("Referrer-Policy", "no-referrer")
         super().end_headers()
 

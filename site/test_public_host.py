@@ -48,10 +48,14 @@ class PublicHostTests(unittest.TestCase):
         connection.close()
         return result
 
-    def test_public_storefront_is_accessible_and_indexable(self):
+    def test_public_storefront_indexing_gate(self):
         status, headers, body = self.request()
         self.assertEqual(status, 200)
-        self.assertNotIn('X-Robots-Tag', headers)
+        import discovery
+        if discovery.INDEXING:
+            self.assertNotIn('X-Robots-Tag', headers)
+        else:
+            self.assertEqual(headers['X-Robots-Tag'], 'noindex')
         self.assertIn(b'LUSAR', body)
 
     def test_preview_and_unknown_hosts_still_require_password(self):
@@ -93,7 +97,8 @@ class PublicHostTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 staging.public_origin()
 
-    def test_production_showroom_does_not_require_database_or_auth(self):
+    @patch.object(staging.showroom, "enabled", return_value=True)
+    def test_production_showroom_does_not_require_database_or_auth(self, _enabled):
         with patch.dict(os.environ, {'LUSAR_SITE_MODE': 'production',
                                      'LUSAR_PUBLIC_ORIGIN': 'https://lusar.am'}, clear=True):
             self.assertEqual(staging.public_origin(), 'https://lusar.am')

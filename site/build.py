@@ -142,7 +142,7 @@ def header_markup():
             link("", "Главная") + nav_dropdown("Каталог", catalog_links, "catalog", "Весь каталог") +
             nav_dropdown("По комнатам", room_links, "rooms", "Все комнаты") +
             '<a class="nav-ai" href="/ai">' + nav_icon("spark") + '<span class="ai-gradient">Lusar AI</span></a>' + link("journal", "Статьи") +
-            link("contacts", "Контакты") + link("about", "О нас") + link("offers", "Акции") +
+            link("about", "О нас") + link("offers", "Акции") + link("contacts", "Контакты") +
             '<a class="mobile-shortcut" href="/favorites">' + nav_icon("favorites") + '<span>Избранное</span></a>' +
             '<a class="mobile-shortcut" href="/account">' + nav_icon("account") + '<span>Личный кабинет</span></a>' +
             '</nav><nav class="header-tools" aria-label="Поиск и покупки">' + tools +
@@ -174,6 +174,7 @@ def footer_markup():
 
 
 import guides
+import discovery
 
 
 def write(path, title, body, draft=False, *, description="", image="", structured_data=None):
@@ -181,11 +182,12 @@ def write(path, title, body, draft=False, *, description="", image="", structure
     if enhanced:
         body = guides.render(path, body, data["products"], product_path)
     if path == "projects":
+        description = "Проекты освещения LUSAR в Армении. Примеры подбора света для разных помещений и сценариев."
         draft = False
         title = "Проекты освещения"
     target = OUT / path / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
-    robots = '<meta name="robots" content="noindex">' if draft else ""
+    robots = '<meta name="robots" content="noindex">' if draft else ('<meta name="robots" content="max-image-preview:large">' if discovery.INDEXING else '<meta name="robots" content="noindex, follow">')
     canonical = ""
     if not draft:
         url = PUBLIC_ORIGIN + "/" + path.strip("/")
@@ -198,15 +200,33 @@ def write(path, title, body, draft=False, *, description="", image="", structure
             "legal": "Правовая информация LUSAR: настройки cookie, обработка данных и правила использования сервисов.",
             "sitemap": "Все разделы LUSAR: каталог светильников, комнаты, статьи, магазин и поддержка.",
         }.get(path, f"{title} в LUSAR. Информация, полезные разделы и контакты магазина освещения.")
+    search_title = {
+        "": "Светильники в Ереване — свет для жизни",
+        "partners": "Сотрудничество с магазинами и оптовые закупки",
+        "professionals": "Освещение для дизайнеров и архитекторов",
+        "catalog": "Каталог светильников в Ереване",
+        "ai": "LUSAR AI — примерка светильников по фото комнаты",
+    }.get(path, title)
+    if path == "partners":
+        description = "Сотрудничество с LUSAR для магазинов и оптовых покупателей. Узнайте, как обсудить ассортимент, объём заказа и индивидуальные условия."
+    if path.startswith("rooms/"):
+        search_title = "Освещение по комнатам — " + title
+    if structured_data and structured_data.get("@type") == "Product":
+        sku = structured_data.get("sku")
+        if sku:
+            search_title = f"{title} · {sku}"
+            description = f"{title}, арт. {sku}. {description}"
+            if len(description) > 165:
+                description = description[:164].rsplit(" ", 1)[0].rstrip(".,:") + "…"
+    if "LUSAR" not in search_title.upper():
+        search_title += " — LUSAR"
     metadata = ""
     if description:
         escaped = html.escape(description, quote=True)
         metadata += f'<meta name="description" content="{escaped}"><meta property="og:description" content="{escaped}">'
     if not draft:
-        metadata += (f'<meta property="og:type" content="website"><meta property="og:url" content="{html.escape(url, quote=True)}">'
-                     f'<meta property="og:title" content="{html.escape(title, quote=True)}">'
-                     f'<meta property="og:image" content="{html.escape(image or PUBLIC_ORIGIN + "/scenes/lusar-room-ararat-on.webp", quote=True)}">')
-    schemas = [structured_data] if structured_data else []
+        metadata += discovery.social(url, search_title, description, image, structured_data, ROOT, OUT)
+    schemas = [] if draft else discovery.entities(url, title, description, structured_data, body, business.CONFIG)
     if not draft and path.strip("/"):
         clean = path.strip("/")
         crumbs = [("", "Главная")]
@@ -275,8 +295,8 @@ def write(path, title, body, draft=False, *, description="", image="", structure
     if enhanced:
         scripts += '<link rel="stylesheet" href="/guides.css"><script src="/guides.js" defer></script>'
     target.write_text(f"""<!doctype html>
-<html lang="ru" data-catalog-revision="{CATALOG_REVISION}"{analytics}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-{robots}{canonical}{metadata}<title>{html.escape(title)} — LUSAR</title>
+<html lang="ru" data-page-label="{html.escape(title, quote=True)}" data-catalog-revision="{CATALOG_REVISION}"{analytics}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{discovery.ICONS}
+{robots}{canonical}{metadata}<title>{html.escape(search_title)}</title>
 <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/storefront.css"><link rel="stylesheet" href="/styles.css"><link rel="expect" href="#main" blocking="render">
 <script src="/theme.js"></script><script src="/styles.js"></script><script src="/account-session.js" defer></script>{scripts}</head>
 <body><a class="skip-link" href="#main">К содержанию</a>{header_markup()}
@@ -620,7 +640,12 @@ for item in data["products"]:
     if item["price"] is not None:
         structured_data["offers"] = {"@type": "Offer", "url": product_url,
                                      "price": item["price"], "priceCurrency": "AMD"}
-    related = [candidate for candidate in data["products"] if candidate["categoryId"] == item["categoryId"] and candidate["id"] != item["id"]][:4]
+    peers = [candidate for candidate in data["products"] if candidate["categoryId"] == item["categoryId"]]
+    position = peers.index(item)
+    related = (peers[position + 1:] + peers[:position])[:4]
+    structured_data["category"] = categories[item["categoryId"]]["name"]
+    if related:
+        structured_data["isRelatedTo"] = [{"@id": PUBLIC_ORIGIN + "/" + product_path(peer).strip("/") + "#product"} for peer in related]
     related_section = ('<section class="related-products"><div class="section-heading"><h2>В этой категории</h2>' +
                        link(category_path(item["categoryId"]), "Все модели", direction=True) + '</div>' + product_grid(related, filters=False) + '</section>') if related else ""
     write(product_path(item), item["name"],
@@ -682,7 +707,8 @@ write("faq", "Частые вопросы",
       contact_details + link("support", "Задать вопрос", direction=True) + '</aside><div class="faq-list">' +
       "".join(f'<details><summary>{html.escape(question)}{nav_icon("chevron")}</summary><p>{html.escape(answer)}</p></details>'
               for question, answer in FAQ) + '</div></div>' +
-      info_actions((("payment", "Подробнее об оплате"),)),
+      info_actions((("payment", "Подробнее об оплате"), ("delivery", "Доставка"), ("returns", "Гарантия и возврат"))),
+      structured_data=discovery.questions(FAQ),
       description="Ответы на частые вопросы о заказах, способах оплаты, наличии и скидках LUSAR.")
 write("support", "Поддержка и сервис",
       '<p id="support-product" class="page-note" hidden><span>Вопрос по товару</span> <a id="support-product-link"></a></p>'
@@ -705,7 +731,7 @@ write("legal/cookies", "Политика cookie",
       '</div><p class="page-note">Страница в разработке</p>', draft=True)
 launch_pages.render(write, information_card, info_actions)
 write("ai", "Lusar AI", (ROOT / "ai-page.html").read_text(encoding="utf-8")
-      .replace("<!-- spark-icon -->", nav_icon("spark")).replace("<!-- upload-icon -->", nav_icon("upload"))  , draft=True)
+      .replace("<!-- spark-icon -->", nav_icon("spark")).replace("<!-- upload-icon -->", nav_icon("upload")), description="Примерьте светильники LUSAR на фото своей комнаты. Загрузите снимок или выберите пример, укажите пожелания и сравните освещение до и после.")
 design.render_rooms(write, ROOMS, category_cards, product_grid, data["products"], nav_icon)
 design.render_journal(write)
 write("journal/guides", "Как выбрать свет",
@@ -905,7 +931,7 @@ sitemap_groups = (
     ("По комнатам", [("rooms", "Все комнаты")] + [(f"rooms/{key}", title) for key, (title, _, _) in ROOMS.items()]),
     ("Покупателям", list(FOOTER_GROUPS[1][1]) + [("order-status", "Статус заявки")]),
     ("О LUSAR", [item for item in FOOTER_GROUPS[2][1] if item[0] != "sitemap"] +
-     [(path, title) for path, title in EXTRA if path in {"stores", "professionals", "services"}]),
+     [(path, title) for path, title in EXTRA if path in {"stores", "professionals", "services"}] + [("selection", "Подбор света"), ("projects", "Проекты освещения")]),
     ("Статьи", (("journal", "Все статьи"), ("journal/guides", "Как выбрать свет"))),
     ("Правовая информация", legal_pages),
     ("Личный кабинет", (("account", "Обзор"), ("account/orders", "Мои заказы"), ("account/settings", "Профиль"),
@@ -937,7 +963,7 @@ sitemap = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/s
 for url in sorted(set(indexable)):
     ElementTree.SubElement(ElementTree.SubElement(sitemap, "url"), "loc").text = url
 ElementTree.ElementTree(sitemap).write(OUT / "sitemap.xml", encoding="utf-8", xml_declaration=True)
-(OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {PUBLIC_ORIGIN}/sitemap.xml\n", encoding="utf-8")
+(OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n" + (f"Sitemap: {PUBLIC_ORIGIN}/sitemap.xml\n" if discovery.INDEXING else ""), encoding="utf-8")
 (OUT / "site.css").write_bytes((ROOT / "site.css").read_bytes())
 for asset in ("staff.css", "staff.js"):
     (OUT / asset).write_bytes((ROOT / asset).read_bytes())
@@ -973,6 +999,7 @@ for asset in [*(ROOT / "editorial").glob("*.webp"), *(ROOT / "editorial").glob("
 (OUT / "account-page.js").write_bytes((ROOT / "account-page.js").read_bytes())
 (OUT / "account-nav.js").write_bytes((ROOT / "account-nav.js").read_bytes())
 (OUT / "lusar-lighting.png").write_bytes((ROOT / "lusar-lighting.png").read_bytes())
+discovery.assets(OUT, indexable, PUBLIC_ORIGIN)
 (OUT / "favicon.svg").write_bytes((ROOT / "favicon.svg").read_bytes())
 (OUT / "order-status.js").write_bytes((ROOT / "order-status.js").read_bytes())
 (OUT / "receipt.js").write_bytes((ROOT / "receipt.js").read_bytes())
