@@ -634,7 +634,7 @@ main.catalog-page, .catalog-page main:not(.home) { padding-top: 1.25rem; }
   .site-footer{padding-block:1.55rem 1rem}
   .site-footer .footer-main{grid-template-columns:repeat(2,minmax(0,.86fr)) repeat(2,minmax(0,1.13fr)) repeat(2,minmax(0,1.01fr));gap:1.25rem .65rem;font-size:clamp(.7rem,3.12vw,.9rem);overflow-wrap:anywhere}
   .footer-main .footer-brand{grid-column:1/-1;gap:.3rem}
-  .footer-main .footer-logo{max-width:min(90%,8rem)}
+  .footer-main .footer-logo{max-width:min(90%,8rem);align-self:center}
   .site-footer .footer-main .footer-brand p:lang(ru),.site-footer .footer-main .footer-brand p{margin:.25rem 0 0;font-size:inherit;line-height:1.55;text-wrap:pretty;max-width:none}
   .footer-main .footer-visit{grid-column:1/-1;grid-row:2;width:100%;grid-template-columns:1em minmax(0,1fr) 1em auto;gap:.65rem .4rem;border-top:1px solid var(--line);padding-top:1.15rem}
   .footer-visit>svg:nth-of-type(2),.footer-visit>p{grid-row:3}
