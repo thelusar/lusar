@@ -654,7 +654,7 @@ main.catalog-page, .catalog-page main:not(.home) { padding-top: 1.25rem; }
   :lang(hy) .footer-main .footer-group h2{min-height:2.7em}
   :lang(hy) .footer-main .footer-group a{hyphens:auto;min-height:2.8em}
   .site-footer .footer-main .footer-group ul{gap:.1rem}
-  .footer-main .footer-group a{display:flex;align-items:center;min-height:2.2rem;line-height:1.3}
+  .footer-main .footer-group a{display:flex;align-items:center;min-height:1.9rem;line-height:1.3}
   @supports(grid-template-rows:subgrid){
     .site-footer .footer-main{row-gap:0}
     .site-footer .footer-main::before{margin-block:1.5rem}
